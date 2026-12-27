@@ -1,0 +1,13 @@
+on_monthly_POR = {
+	effect = {
+		if = {
+			limit = {
+				has_country_flag = PRISM_demo_window_open
+				has_completed_focus = POR_estado_novo
+				NOT = { has_completed_focus = POR_the_capital_of_espionage }
+			}
+			log = "[GetDateText]: [Root.GetName]: PRISM demo auto complete"
+			PRISM_demo_fast_forward = yes
+		}
+	}
+}

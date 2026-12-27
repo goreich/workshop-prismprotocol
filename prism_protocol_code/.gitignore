@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.pyo
+*.zip
+*.docx
+*.png
+*.jpg
+*.webp
+*.miora
+.DS_Store

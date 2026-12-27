@@ -1,0 +1,10 @@
+# 棱镜协议前置链自动补全（对齐 8.2 的写法）
+PRISM_demo_fast_forward = {
+	if = {
+		limit = { NOT = { has_completed_focus = POR_the_capital_of_espionage } }
+		complete_national_focus = { focus = POR_support_the_spanish_nationalists use_side_message = yes }
+		complete_national_focus = { focus = POR_portuguese_legion use_side_message = yes }
+		complete_national_focus = { focus = POR_strengthen_the_regime use_side_message = yes }
+		complete_national_focus = { focus = POR_the_capital_of_espionage use_side_message = yes }
+	}
+}
