@@ -1,0 +1,305 @@
+# ===== VNR 3.6 海军接口依据（v0.10.0 重构注释）=====
+# · 舰体键使用 VNR 的 archetype：ship_hull_light / cruiser / heavy / carrier / submarine；
+#   VNR 的 role 舰体（ship_hull_light_role_dd 等）以 archetype 继承这些 equipment_bonus 与造价上限。
+# · production_cost_max_<NavalEquipment> 为 0 位小数的整数上限（1.20.2.1 modifiers_documentation.md）；
+#   VNR 同类修正用 9400~18000 量级，本 mod 的 50 为「实质封锁」而非微调（左端仅封中排（重型舰船造价上限 50）、右端封前排）。
+# · VNR_naval_defines.lua：BASE_POSITIONING=0.8、MAX_POSITIONING_PENALTY_FROM_HIGHER_SHIP_RATIO=1.5、
+#   MAX_POSITIONING_PENALTY_FOR_NEWLY_JOINED_SHIPS=0.5、MAX_CARRIER_RATIO_POSITIONING_PENALTY_FACTOR=0.15、
+#   COMBAT_BASE_HIT_CHANCE=0.08；Guide.md 的屏卫比为 1:2，夜间鱼雷命中 +25%、穿深 +35%。
+# · 本 mod 保留设计文档 v2.15 的既定数值（positioning=3.5、轻/重炮命中 150/250、穿深翻倍等），
+#   仅按 Wiki 与 VNR 接口规范整理写法与依赖声明。
+
+ideas = {
+
+	country = {
+
+		# =====================================================================
+		# 七档档位精神（3.7.2）：国家级修正 + 全装备造价；一次挂上、一次摘掉。
+		# 陆军：轻坦底盘 / 重坦底盘（中坦恒为 0）；空军：小型机 / 大型机（中型机恒为 0）；
+		# 海军：仅端点写 production_cost_max（未限制的船体不写该行）。
+		# =====================================================================
+
+		# ---- 左端点 L3（-1.00 ~ -0.75）----
+		POR_band_L3 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_war_preparation
+			modifier = {
+				army_speed_factor = 0.15
+				breakthrough_factor = 0.20
+				army_attack_factor = 0.10
+				supply_consumption_factor = 0.15
+				stability_factor = -0.10
+				production_cost_max_ship_hull_heavy = 50
+			}
+			equipment_bonus = {
+				light_tank_chassis = { build_cost_ic = -0.30 instant = yes }
+				heavy_tank_chassis = { build_cost_ic = 1000000 instant = yes }
+				small_plane_airframe = { build_cost_ic = -0.30 instant = yes }
+				large_plane_airframe = { build_cost_ic = 1000000 instant = yes }
+			}
+		}
+
+		# ---- 偏左二 L2（-0.75 ~ -0.50）----
+		POR_band_L2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_war_preparation
+			modifier = {
+				army_speed_factor = 0.10
+				breakthrough_factor = 0.12
+				army_attack_factor = 0.06
+				supply_consumption_factor = 0.10
+			}
+			equipment_bonus = {
+				light_tank_chassis = { build_cost_ic = -0.20 instant = yes }
+				heavy_tank_chassis = { build_cost_ic = 1.20 instant = yes }
+				small_plane_airframe = { build_cost_ic = -0.20 instant = yes }
+				large_plane_airframe = { build_cost_ic = 1.20 instant = yes }
+			}
+		}
+
+		# ---- 偏左一 L1（-0.50 ~ -0.25）----
+		POR_band_L1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_war_preparation
+			modifier = {
+				army_speed_factor = 0.05
+				breakthrough_factor = 0.05
+			}
+			equipment_bonus = {
+				light_tank_chassis = { build_cost_ic = -0.10 instant = yes }
+				heavy_tank_chassis = { build_cost_ic = 0.60 instant = yes }
+				small_plane_airframe = { build_cost_ic = -0.10 instant = yes }
+				large_plane_airframe = { build_cost_ic = 0.60 instant = yes }
+			}
+		}
+
+		# ---- 平衡派 C1（-0.25 ~ 0.25）：两侧 +10% 造价换全方面小幅增强 ----
+		POR_band_C1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_constitutional_guarantees
+			modifier = {
+				production_speed_buildings_factor = 0.05
+				research_speed_factor = 0.02
+				army_defence_factor = 0.03
+				army_attack_factor = 0.03
+				air_agility_factor = 0.03
+				air_attack_factor = 0.03
+				naval_coordination = 0.05
+			}
+			equipment_bonus = {
+				light_tank_chassis = { build_cost_ic = 0.10 instant = yes }
+				heavy_tank_chassis = { build_cost_ic = 0.10 instant = yes }
+				small_plane_airframe = { build_cost_ic = 0.10 instant = yes }
+				large_plane_airframe = { build_cost_ic = 0.10 instant = yes }
+			}
+		}
+
+		# ---- 偏右一 R1（0.25 ~ 0.50）----
+		POR_band_R1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_war_preparation
+			modifier = {
+				army_defence_factor = 0.08
+				stability_factor = 0.05
+			}
+			equipment_bonus = {
+				light_tank_chassis = { build_cost_ic = 0.60 instant = yes }
+				heavy_tank_chassis = { build_cost_ic = -0.10 instant = yes }
+				small_plane_airframe = { build_cost_ic = 0.60 instant = yes }
+				large_plane_airframe = { build_cost_ic = -0.10 instant = yes }
+			}
+		}
+
+		# ---- 偏右二 R2（0.50 ~ 0.75）----
+		POR_band_R2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_war_preparation
+			modifier = {
+				army_defence_factor = 0.15
+				army_armor_defence_factor = 0.10
+				stability_factor = 0.15
+			}
+			equipment_bonus = {
+				light_tank_chassis = { build_cost_ic = 1.20 instant = yes }
+				heavy_tank_chassis = { build_cost_ic = -0.20 instant = yes }
+				small_plane_airframe = { build_cost_ic = 1.20 instant = yes }
+				large_plane_airframe = { build_cost_ic = -0.20 instant = yes }
+			}
+		}
+
+		# ---- 右端点 R3（0.75 ~ 1.00）：宪法冻结全套数值（3.6.1）----
+		POR_band_R3 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_war_preparation
+			modifier = {
+				army_defence_factor = 0.35
+				army_armor_defence_factor = 0.20
+				stability_factor = 0.35
+				army_speed_factor = -0.10
+				war_support_factor = -0.10
+				recruitable_population_factor = 0.05
+				production_cost_max_ship_hull_light = 50
+			}
+			equipment_bonus = {
+				light_tank_chassis = { build_cost_ic = 1000000 instant = yes }
+				heavy_tank_chassis = { build_cost_ic = -0.30 instant = yes }
+				small_plane_airframe = { build_cost_ic = 1000000 instant = yes }
+				large_plane_airframe = { build_cost_ic = -0.30 instant = yes }
+			}
+		}
+
+		# =====================================================================
+		# 端点精神（4.2 / 4.3 / 5.3 / 5.4 / 5.5 / 6.2）
+		# 本批只实装海军与潜艇部分（依赖「原版海军重置」VNR 的舰体 / 舰种键）；
+		# 陆军端点细项与空军端点细项按第四章、第六章后续批次追加。
+		# =====================================================================
+
+		# ---- 左侧端点：长矛（前排压倒）----
+		POR_spear_extreme_idea = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_navy_europe_1
+			equipment_bonus = {
+
+				# 前排：屏护与雷击强化（5.3）
+				ship_hull_light = {
+					build_cost_ic = -0.30
+					naval_speed = 0.15
+					torpedo_attack = 0.20
+					sub_detection = 0.25
+					instant = yes
+				}
+				ship_hull_cruiser = {
+					naval_speed = 0.10
+					torpedo_attack = 0.15
+					instant = yes
+				}
+
+				# 潜艇：破交 + 换战损（5.5）
+				submarine = {
+					naval_speed = 0.20
+					torpedo_attack = 0.25
+					max_strength = 0.15
+					convoy_raiding_coordination = 0.20
+					instant = yes
+				}
+
+				# 穿深翻倍：按舰种类型键（screen_ship = 驱逐舰 / 轻巡；capital_ship = 重巡 / 战巡 / 战列舰）
+				screen_ship = {
+					lg_armor_piercing = 1.0
+					instant = yes
+				}
+				capital_ship = {
+					lg_armor_piercing = 1.0
+					hg_armor_piercing = 1.0
+					instant = yes
+				}
+
+				# 轻巡装甲加倍：子单位名作键，只打轻巡
+				light_cruiser = {
+					armor_value = 1.0
+					instant = yes
+				}
+			}
+			modifier = {
+				# 核心领土剪刀（3.6.3）：长矛侧本土少两成防御
+				army_core_defence_factor = -0.20
+
+				# ---- 海军造价硬上限仅保留 POR_band_L3 的重型舰船 50（v0.10.2）----
+				screening_efficiency = 0.25
+				naval_detection = 0.20
+
+				# ---- 命中率与巡逻协同（5.3）----
+				naval_hit_chance = 0.10
+				naval_light_gun_hit_chance_factor = 150
+				naval_heavy_gun_hit_chance_factor = 250
+				# 5.3 的鱼雷命中 +0.15 与 5.5 潜艇的 +0.50 合并为同一键（避免同块重复键）
+				naval_torpedo_hit_chance_factor = 0.65
+				sortie_efficiency = 0.15
+
+				# ---- 阵位钉死 100%（5.3）----
+				positioning = 3.5
+
+				# ---- 左侧潜艇：破交 + 换战损（5.5）----
+				convoy_raiding_efficiency_factor = 0.50
+				naval_torpedo_screen_penetration_factor = 0.15
+				naval_torpedo_reveal_chance_factor = -0.20
+				sub_retreat_speed = 0.15
+			}
+		}
+
+		# ---- 右侧端点：盾牌（后排压倒）----
+		POR_shield_extreme_idea = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_navy_europe_1
+			equipment_bonus = {
+
+				# 前排：数值削弱（造价封锁由 modifier 与档位精神承担）（5.4）
+				ship_hull_light = {
+					torpedo_attack = -0.25
+					sub_detection = -0.10
+					instant = yes
+				}
+				ship_hull_cruiser = {
+					torpedo_attack = -0.15
+					instant = yes
+				}
+
+				# 中排主力舰：装甲与耐久全面提升
+				ship_hull_heavy = {
+					build_cost_ic = -0.25
+					armor_value = 0.25
+					max_strength = 0.15
+					naval_speed = 0.10
+					instant = yes
+				}
+
+				# 后排航母：装甲、耐久、搭载量全面提升
+				ship_hull_carrier = {
+					build_cost_ic = -0.30
+					armor_value = 0.20
+					max_strength = 0.20
+					carrier_size = 0.25
+					instant = yes
+				}
+
+				# 潜艇：护航 + 隐蔽 + 续航（5.5）
+				submarine = {
+					sub_visibility = -0.20
+					naval_range = 0.30
+					reliability = 0.20
+					build_cost_ic = -0.20
+					instant = yes
+				}
+			}
+			modifier = {
+				# 核心领土剪刀（3.6.3 冻结档）：本土核心防御 +30%，出镜进攻 -10%
+				army_core_defence_factor = 0.30
+				army_attack_factor = -0.10
+
+				# ---- 5.4：前排上限、虚空屏卫、省油与重炮 ----
+				production_cost_max_ship_hull_light = 50
+				screening_efficiency = -0.15
+				naval_coordination = 0.15
+				screening_without_screens = 0.30
+				navy_fuel_consumption_factor = -0.20
+				naval_heavy_gun_hit_chance_factor = 0.15
+				navy_anti_air_attack_factor = 0.15
+				naval_ship_recovery_chance = 0.10
+				naval_retreat_chance = 0.10
+
+				# ---- 5.5：右侧潜艇只护航，不负责杀人 ----
+				convoy_escort_efficiency = 0.30
+			}
+		}
+
+	}
+}

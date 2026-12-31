@@ -1,0 +1,5493 @@
+# 棱镜协议 · 8.14 工厂共享协定 · 逐 tag 精神（由 tools/gen_pact_sharing.py 生成，勿手改）
+# 每 tag 五枚：
+#   ratio_1            比例档贸易优惠：只带 targeted_modifier 的 extra_trade_to_target_factor。
+#   gain_fixed / gain_ratio_1 / gain_ratio_2  收益精神（120 天定时）：普通 modifier 里的 donations（Flat 座数），
+#                      挂在葡萄牙身上直接增加工厂总数（v0.8.0 起，替代离岸工厂）。
+#   fixed_1 / fixed_2  定额档的代偿：挂在「目标国」身上（决议里 TAG = { add_ideas }），普通 modifier。
+ideas = {
+
+	country = {
+
+		# ---- GER ----
+		POR_pact_GER_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = GER
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_GER_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_GER_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 3
+				military_factory_donations = 5
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_GER_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 2
+				military_factory_donations = 3
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_GER_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_GER_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- ENG ----
+		POR_pact_ENG_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = ENG
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_ENG_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_ENG_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 3
+				military_factory_donations = 2
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_ENG_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_ENG_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_ENG_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- SOV ----
+		POR_pact_SOV_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = SOV
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_SOV_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_SOV_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 4
+				military_factory_donations = 6
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_SOV_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 2
+				military_factory_donations = 3
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_SOV_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_SOV_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- SWE ----
+		POR_pact_SWE_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = SWE
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_SWE_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_SWE_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_SWE_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_SWE_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_SWE_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- FRA ----
+		POR_pact_FRA_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = FRA
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_FRA_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_FRA_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 3
+				military_factory_donations = 1
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_FRA_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 2
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_FRA_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_FRA_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- LUX ----
+		POR_pact_LUX_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = LUX
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_LUX_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_LUX_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_LUX_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_LUX_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_LUX_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- BEL ----
+		POR_pact_BEL_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = BEL
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_BEL_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_BEL_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_BEL_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_BEL_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_BEL_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- HOL ----
+		POR_pact_HOL_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = HOL
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_HOL_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_HOL_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_HOL_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_HOL_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_HOL_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- CZE ----
+		POR_pact_CZE_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = CZE
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_CZE_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_CZE_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_CZE_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 1
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_CZE_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_CZE_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- POL ----
+		POR_pact_POL_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = POL
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_POL_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_POL_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 2
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_POL_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_POL_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_POL_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- AUS ----
+		POR_pact_AUS_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = AUS
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_AUS_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_AUS_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_AUS_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_AUS_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_AUS_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- LIT ----
+		POR_pact_LIT_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = LIT
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_LIT_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_LIT_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_LIT_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_LIT_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_LIT_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- EST ----
+		POR_pact_EST_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = EST
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_EST_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_EST_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_EST_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_EST_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_EST_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- LAT ----
+		POR_pact_LAT_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = LAT
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_LAT_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_LAT_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_LAT_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_LAT_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_LAT_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- SPR ----
+		POR_pact_SPR_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = SPR
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_SPR_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_SPR_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_SPR_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_SPR_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_SPR_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- ITA ----
+		POR_pact_ITA_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = ITA
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_ITA_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_ITA_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 2
+				military_factory_donations = 4
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_ITA_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 2
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_ITA_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_ITA_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- ROM ----
+		POR_pact_ROM_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = ROM
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_ROM_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_ROM_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_ROM_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_ROM_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_ROM_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- YUG ----
+		POR_pact_YUG_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = YUG
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_YUG_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_YUG_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_YUG_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_YUG_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_YUG_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- SWI ----
+		POR_pact_SWI_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = SWI
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_SWI_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_SWI_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_SWI_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_SWI_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_SWI_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- TUR ----
+		POR_pact_TUR_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = TUR
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_TUR_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_TUR_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_TUR_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_TUR_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_TUR_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- GRE ----
+		POR_pact_GRE_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = GRE
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_GRE_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_GRE_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_GRE_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_GRE_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_GRE_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- ALB ----
+		POR_pact_ALB_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = ALB
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_ALB_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_ALB_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_ALB_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_ALB_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_ALB_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- NOR ----
+		POR_pact_NOR_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = NOR
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_NOR_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_NOR_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_NOR_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_NOR_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_NOR_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- DEN ----
+		POR_pact_DEN_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = DEN
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_DEN_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_DEN_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_DEN_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_DEN_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_DEN_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- BUL ----
+		POR_pact_BUL_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = BUL
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_BUL_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_BUL_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_BUL_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_BUL_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_BUL_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- FIN ----
+		POR_pact_FIN_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = FIN
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_FIN_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_FIN_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_FIN_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_FIN_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_FIN_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- IRE ----
+		POR_pact_IRE_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = IRE
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_IRE_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_IRE_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_IRE_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_IRE_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_IRE_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- HUN ----
+		POR_pact_HUN_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = HUN
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_HUN_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_HUN_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_HUN_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_HUN_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_HUN_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- AFG ----
+		POR_pact_AFG_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = AFG
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_AFG_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_AFG_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_AFG_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_AFG_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_AFG_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- ARG ----
+		POR_pact_ARG_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = ARG
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_ARG_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_ARG_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_ARG_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_ARG_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_ARG_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- AST ----
+		POR_pact_AST_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = AST
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_AST_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_AST_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_AST_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_AST_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_AST_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- BHU ----
+		POR_pact_BHU_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = BHU
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_BHU_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_BHU_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_BHU_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_BHU_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_BHU_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- BOL ----
+		POR_pact_BOL_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = BOL
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_BOL_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_BOL_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_BOL_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_BOL_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_BOL_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- BRA ----
+		POR_pact_BRA_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = BRA
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_BRA_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_BRA_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_BRA_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_BRA_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_BRA_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- CAN ----
+		POR_pact_CAN_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = CAN
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_CAN_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_CAN_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_CAN_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_CAN_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_CAN_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- CHI ----
+		POR_pact_CHI_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = CHI
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_CHI_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_CHI_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 2
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_CHI_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 1
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_CHI_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_CHI_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- CHL ----
+		POR_pact_CHL_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = CHL
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_CHL_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_CHL_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_CHL_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_CHL_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_CHL_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- COL ----
+		POR_pact_COL_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = COL
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_COL_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_COL_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_COL_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_COL_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_COL_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- COS ----
+		POR_pact_COS_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = COS
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_COS_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_COS_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_COS_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_COS_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_COS_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- ECU ----
+		POR_pact_ECU_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = ECU
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_ECU_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_ECU_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_ECU_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_ECU_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_ECU_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- ELS ----
+		POR_pact_ELS_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = ELS
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_ELS_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_ELS_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_ELS_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_ELS_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_ELS_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- ETH ----
+		POR_pact_ETH_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = ETH
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_ETH_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_ETH_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_ETH_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_ETH_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_ETH_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- GUA ----
+		POR_pact_GUA_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = GUA
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_GUA_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_GUA_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_GUA_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_GUA_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_GUA_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- HON ----
+		POR_pact_HON_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = HON
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_HON_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_HON_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_HON_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_HON_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_HON_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- IRQ ----
+		POR_pact_IRQ_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = IRQ
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_IRQ_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_IRQ_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_IRQ_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_IRQ_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_IRQ_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- JAP ----
+		POR_pact_JAP_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = JAP
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_JAP_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_JAP_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 2
+				military_factory_donations = 3
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_JAP_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_JAP_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_JAP_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- LIB ----
+		POR_pact_LIB_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = LIB
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_LIB_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_LIB_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_LIB_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_LIB_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_LIB_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- MEX ----
+		POR_pact_MEX_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = MEX
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_MEX_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_MEX_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_MEX_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_MEX_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_MEX_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- MEN ----
+		POR_pact_MEN_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = MEN
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_MEN_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_MEN_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_MEN_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_MEN_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_MEN_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- NEP ----
+		POR_pact_NEP_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = NEP
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_NEP_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_NEP_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_NEP_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_NEP_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_NEP_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- NIC ----
+		POR_pact_NIC_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = NIC
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_NIC_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_NIC_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_NIC_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_NIC_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_NIC_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- NZL ----
+		POR_pact_NZL_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = NZL
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_NZL_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_NZL_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_NZL_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_NZL_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_NZL_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- PAN ----
+		POR_pact_PAN_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = PAN
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_PAN_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_PAN_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_PAN_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_PAN_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_PAN_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- PER ----
+		POR_pact_PER_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = PER
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_PER_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_PER_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_PER_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_PER_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_PER_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- PHI ----
+		POR_pact_PHI_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = PHI
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_PHI_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_PHI_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_PHI_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_PHI_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_PHI_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- PRU ----
+		POR_pact_PRU_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = PRU
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_PRU_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_PRU_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_PRU_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_PRU_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_PRU_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- SAF ----
+		POR_pact_SAF_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = SAF
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_SAF_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_SAF_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_SAF_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_SAF_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_SAF_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- SAU ----
+		POR_pact_SAU_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = SAU
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_SAU_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_SAU_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_SAU_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_SAU_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_SAU_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- SIA ----
+		POR_pact_SIA_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = SIA
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_SIA_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_SIA_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_SIA_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_SIA_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_SIA_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- SIK ----
+		POR_pact_SIK_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = SIK
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_SIK_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_SIK_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_SIK_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_SIK_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_SIK_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- TIB ----
+		POR_pact_TIB_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = TIB
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_TIB_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_TIB_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_TIB_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_TIB_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_TIB_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- URG ----
+		POR_pact_URG_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = URG
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_URG_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_URG_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_URG_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_URG_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_URG_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- VEN ----
+		POR_pact_VEN_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = VEN
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_VEN_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_VEN_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_VEN_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_VEN_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_VEN_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- YUN ----
+		POR_pact_YUN_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = YUN
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_YUN_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_YUN_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_YUN_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_YUN_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_YUN_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- USA ----
+		POR_pact_USA_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = USA
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_USA_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_USA_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 12
+				military_factory_donations = 2
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_USA_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 7
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_pact_USA_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_USA_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- MON ----
+		POR_pact_MON_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = MON
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_MON_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_MON_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_MON_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_MON_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_MON_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- TAN ----
+		POR_pact_TAN_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = TAN
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_TAN_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_TAN_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_TAN_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_TAN_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_TAN_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- PAR ----
+		POR_pact_PAR_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = PAR
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_PAR_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_PAR_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_PAR_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_PAR_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_PAR_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- CUB ----
+		POR_pact_CUB_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = CUB
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_CUB_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_CUB_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_CUB_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_CUB_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_CUB_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- DOM ----
+		POR_pact_DOM_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = DOM
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_DOM_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_DOM_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_DOM_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_DOM_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_DOM_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- HAI ----
+		POR_pact_HAI_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = HAI
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_HAI_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_HAI_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_HAI_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_HAI_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_HAI_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- YEM ----
+		POR_pact_YEM_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = YEM
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_YEM_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_YEM_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_YEM_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_YEM_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_YEM_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- OMA ----
+		POR_pact_OMA_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = OMA
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_OMA_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_OMA_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_OMA_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_OMA_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_OMA_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- RAJ ----
+		POR_pact_RAJ_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = RAJ
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_RAJ_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_RAJ_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_RAJ_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_RAJ_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_RAJ_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- GXC ----
+		POR_pact_GXC_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = GXC
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_GXC_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_GXC_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_GXC_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_GXC_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_GXC_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- PRC ----
+		POR_pact_PRC_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = PRC
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_PRC_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_PRC_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_PRC_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_PRC_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_PRC_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- SHX ----
+		POR_pact_SHX_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = SHX
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_SHX_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_SHX_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_SHX_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_SHX_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_SHX_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- XSM ----
+		POR_pact_XSM_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = XSM
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_XSM_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_XSM_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_XSM_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_XSM_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_XSM_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- ICE ----
+		POR_pact_ICE_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = ICE
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_ICE_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_ICE_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_ICE_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_ICE_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_ICE_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- LEB ----
+		POR_pact_LEB_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = LEB
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_LEB_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_LEB_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_LEB_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_LEB_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_LEB_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- JOR ----
+		POR_pact_JOR_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = JOR
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_JOR_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_JOR_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_JOR_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_JOR_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_JOR_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- PAL ----
+		POR_pact_PAL_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = PAL
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_PAL_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_PAL_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_PAL_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_PAL_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_PAL_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- MAL ----
+		POR_pact_MAL_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = MAL
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_MAL_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_MAL_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_MAL_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_MAL_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_MAL_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- INS ----
+		POR_pact_INS_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = INS
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_INS_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_INS_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_INS_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_INS_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_INS_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- MAN ----
+		POR_pact_MAN_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = MAN
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_MAN_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_MAN_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_MAN_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_MAN_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_MAN_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- BRM ----
+		POR_pact_BRM_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = BRM
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_BRM_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_BRM_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_BRM_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_BRM_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_BRM_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+		# ---- AFA ----
+		POR_pact_AFA_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			targeted_modifier = {
+				tag = AFA
+				extra_trade_to_target_factor = 0.75
+			}
+		}
+
+		POR_gain_AFA_fixed = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_factory_donations = 1
+				military_factory_donations = 1
+				dockyard_donations = 1
+			}
+		}
+
+		POR_gain_AFA_ratio_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_gain_AFA_ratio_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_foreign_capital
+			modifier = {
+				industrial_factory_donations = 0
+				military_factory_donations = 0
+				dockyard_donations = 0
+			}
+		}
+
+		POR_pact_AFA_fixed_1 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = -0.05
+				production_speed_buildings_factor = -0.05
+			}
+		}
+
+		POR_pact_AFA_fixed_2 = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				stability_factor = -0.1
+			}
+		}
+
+	}
+}

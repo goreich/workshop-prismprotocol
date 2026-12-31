@@ -1,0 +1,9 @@
+on_actions = {
+
+	# 8.13 十字路口：每日稳定度曲线（爆发期只加不减、顶到 100%；其余三态线性推进；触发器用 has_stability）
+	on_daily_POR = {
+		effect = {
+			POR_crossroads_stability_tick = yes
+		}
+	}
+}

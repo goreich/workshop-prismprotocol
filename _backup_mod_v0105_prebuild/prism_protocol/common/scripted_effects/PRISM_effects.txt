@@ -1,0 +1,86 @@
+# 棱镜协议 · 脚本效果
+
+# 国防白皮书完成后，把当前所在档位的档位精神同步挂上（3.7 / 8.5）
+POR_prism_sync_band = {
+	if = {
+		limit = {
+			power_balance_value = { id = POR_spear_vs_shield value < -0.75 }
+		}
+		add_ideas = POR_band_L3
+		add_ideas = POR_spear_extreme_idea
+	}
+	else_if = {
+		limit = {
+			power_balance_value = { id = POR_spear_vs_shield value < -0.50 }
+		}
+		add_ideas = POR_band_L2
+	}
+	else_if = {
+		limit = {
+			power_balance_value = { id = POR_spear_vs_shield value < -0.25 }
+		}
+		add_ideas = POR_band_L1
+	}
+	else_if = {
+		limit = {
+			power_balance_value = { id = POR_spear_vs_shield value < 0.25 }
+		}
+		add_ideas = POR_band_C1
+	}
+	else_if = {
+		limit = {
+			power_balance_value = { id = POR_spear_vs_shield value < 0.50 }
+		}
+		add_ideas = POR_band_R1
+	}
+	else_if = {
+		limit = {
+			power_balance_value = { id = POR_spear_vs_shield value < 0.75 }
+		}
+		add_ideas = POR_band_R2
+	}
+	else = {
+		add_ideas = POR_band_R3
+		add_ideas = POR_shield_extreme_idea
+	}
+}
+
+# 推条统一实现（v0.9.0：即时 ±0.10，无锁、无冷却、无每日 tick）
+POR_prism_push_left_effect = {
+	add_power_balance_value = {
+		id = POR_spear_vs_shield
+		value = -0.10
+		tooltip_side = POR_bop_spear
+	}
+}
+
+POR_prism_push_right_effect = {
+	add_power_balance_value = {
+		id = POR_spear_vs_shield
+		value = 0.10
+		tooltip_side = POR_bop_shield
+	}
+}
+
+# 8.13 十字路口：四态每日稳定度（爆发期只加不减，上限 100%）
+POR_crossroads_stability_tick = {
+	if = {
+		limit = {
+			has_idea = POR_crossroads_boom
+			has_stability < 1.0
+		}
+		add_stability = 0.03
+	}
+	else_if = {
+		limit = { has_idea = POR_crossroads_aftermath }
+		add_stability = -0.005
+	}
+	else_if = {
+		limit = { has_idea = POR_crossroads_bust }
+		add_stability = -0.010
+	}
+	else_if = {
+		limit = { has_idea = POR_crossroads_recovery }
+		add_stability = 0.004
+	}
+}

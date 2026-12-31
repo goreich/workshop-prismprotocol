@@ -1,0 +1,135 @@
+# 棱镜协议 · 决议
+# 8.2 启动窗口（一次性旗帜；v0.8.0 起条件为已完成国策「棱镜协议」，且已删除自动跳国策逻辑）
+# + 3.6.4 紧急释宪 + 3.5 推条（±0.10，v0.9.0 起即时无冷却）
+
+POR_prism_category = {
+
+	POR_prism_protocol_trigger = {
+		icon = generic_operation
+		cost = 0
+		fire_only_once = yes
+		visible = {
+			original_tag = POR
+			has_dlc = "La Resistance"
+		}
+		available = {
+			has_intelligence_agency = yes
+			has_country_leader = {
+				character = POR_antonio_de_oliveira_salazar
+				ruling_only = yes
+			}
+			# v0.8.0：启动窗口条件 = 已完成国策「棱镜协议」（不再看日期）
+			has_completed_focus = POR_prism_protocol
+		}
+		complete_effect = {
+			# v0.10.1：开窗即刻兑现 150 政治点、15% 基础稳定度、PIDE 精神与 8 个满经验摩托化师
+			add_political_power = 150
+			add_stability = 0.15
+			add_ideas = POR_pide_drive_idea
+			if = {
+				limit = { NOT = { has_template = "PIDE Motorized" } }
+				division_template = {
+					name = "PIDE Motorized"
+					is_locked = no
+					regiments = {
+						motorized = { x = 0 y = 0 }
+						motorized = { x = 0 y = 1 }
+						motorized = { x = 0 y = 2 }
+						motorized = { x = 1 y = 0 }
+						motorized = { x = 1 y = 1 }
+						motorized = { x = 1 y = 2 }
+						motorized = { x = 2 y = 0 }
+						motorized = { x = 2 y = 1 }
+						motorized = { x = 2 y = 2 }
+						mot_artillery_brigade = { x = 3 y = 0 }
+						mot_artillery_brigade = { x = 3 y = 1 }
+						mot_artillery_brigade = { x = 4 y = 0 }
+						mot_artillery_brigade = { x = 4 y = 1 }
+						mot_artillery_brigade = { x = 3 y = 2 }
+						mot_artillery_brigade = { x = 4 y = 2 }
+					}
+				}
+			}
+			capital_scope = {
+				create_unit = {
+					division = "division_template = \"PIDE Motorized\" start_experience_factor = 1.0 start_equipment_factor = 1.0"
+					owner = POR
+					count = 8
+				}
+			}
+			set_country_flag = POR_prism_unlocked
+		}
+		ai_will_do = { base = 0 }
+	}
+
+	POR_prism_emergency_interpretation = {
+		icon = generic_political_discourse
+		cost = 150
+		days_re_enable = 180
+		visible = {
+			has_country_flag = POR_prism_unlocked
+		}
+		available = {
+			has_country_flag = POR_prism_unlocked
+			power_balance_value = {
+				id = POR_spear_vs_shield
+				value > 0.75
+			}
+		}
+		complete_effect = {
+			add_power_balance_value = {
+				id = POR_spear_vs_shield
+				value = -0.25
+				tooltip_side = POR_bop_spear
+			}
+			add_political_power = 50
+			add_timed_idea = {
+				idea = POR_emergency_interpretation
+				days = 90
+			}
+		}
+		ai_will_do = { base = 0 }
+	}
+
+}
+
+POR_bop_category = {
+
+	# 推条（v0.9.0 起为即时可重复决议）：点一次立刻 ±0.10，无 days_remove / days_re_enable / 锁，
+	# 按钮不再消失，可连续点击直到平衡条到端点（左端 -1 / 右端 +1）。
+	POR_prism_push_left = {
+		icon = generic_political_discourse
+		cost = 15
+		visible = {
+			has_country_flag = POR_prism_unlocked
+		}
+		available = {
+			power_balance_value = {
+				id = POR_spear_vs_shield
+				value > -1
+			}
+		}
+		complete_effect = {
+			POR_prism_push_left_effect = yes
+		}
+		ai_will_do = { base = 0 }
+	}
+
+	POR_prism_push_right = {
+		icon = generic_political_discourse
+		cost = 15
+		visible = {
+			has_country_flag = POR_prism_unlocked
+		}
+		available = {
+			power_balance_value = {
+				id = POR_spear_vs_shield
+				value < 1
+			}
+		}
+		complete_effect = {
+			POR_prism_push_right_effect = yes
+		}
+		ai_will_do = { base = 0 }
+	}
+}

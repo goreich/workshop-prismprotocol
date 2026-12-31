@@ -1,0 +1,74 @@
+ideas = {
+
+	country = {
+
+		# ==================== 8.13 十字路口 · 四态精神 ====================
+
+		# B 环：爆发 90 天
+		POR_crossroads_boom = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				production_factory_max_efficiency_factor = 0.30
+				industrial_capacity_factory = 0.25
+				industrial_capacity_dockyard = 0.25
+				production_speed_buildings_factor = 0.40
+				equipment_conversion_speed = 0.50
+				consumer_goods_factor = -0.80
+				max_fuel_factor = 0.40
+				country_resource_steel = 20
+				country_resource_aluminium = 10
+			}
+		}
+
+		# B 环：反噬 45 天（爆发 × 0.2）
+		POR_crossroads_aftermath = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_goods_red_bonus
+			modifier = {
+				production_factory_max_efficiency_factor = -0.06
+				industrial_capacity_factory = -0.05
+				industrial_capacity_dockyard = -0.05
+				production_speed_buildings_factor = -0.08
+				equipment_conversion_speed = -0.10
+				consumer_goods_factor = 0.16
+				max_fuel_factor = -0.08
+			}
+		}
+
+		# A 环：重罚 90 天
+		POR_crossroads_bust = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_war_preparation
+			modifier = {
+				production_factory_max_efficiency_factor = -0.20
+				industrial_capacity_factory = -0.15
+				industrial_capacity_dockyard = -0.15
+				production_speed_buildings_factor = -0.20
+				equipment_conversion_speed = -0.25
+				consumer_goods_factor = 0.60
+				max_fuel_factor = -0.25
+			}
+		}
+
+		# A 环：回血 45 天（重罚 × 0.4）
+		POR_crossroads_recovery = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_research_bonus
+			modifier = {
+				production_factory_max_efficiency_factor = 0.08
+				industrial_capacity_factory = 0.06
+				industrial_capacity_dockyard = 0.06
+				production_speed_buildings_factor = 0.08
+				equipment_conversion_speed = 0.10
+				consumer_goods_factor = -0.24
+				max_fuel_factor = 0.10
+			}
+		}
+
+	}
+}

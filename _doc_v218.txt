@@ -1,0 +1,3193 @@
+[P0] 
+[P1] 钢铁雄心 IV
+[P2] 
+[P3] 葡萄牙政治线通用设计文档
+[P4] 
+[P5] 棱镜协议
+[P6] 
+[P7] 
+[P8] 
+[P9] 权力平衡双轴 · 装备分流 · 情报立国 · 阵营机制 · AI 同构
+[P10] 
+[P11] 基于 HOI4 1.20.2.1 接口与原版葡萄牙树的完整实现方案（mod v0.10.4 实装口径）
+[P12] 
+[P13] 载体国家：葡萄牙（POR）｜mod 名称：Prism Protocol-棱镜协议｜mod 版本：v0.10.4
+[P14] 文档版本：v2.18
+[P15] 实装口径说明：本文档保留原设计方案的论证与未实装条目；凡涉及已实装机制的触发条件、数值与代码，以当前 mod「Prism Protocol-棱镜协议」v0.10.4 为准。硬前置：原版海军重置（VNR v3.6）；工具链：Toolpack without the Errors；游戏 1.20.2.1、supported_version = 1.20.*；接口基准为 HOI4 Wiki Modding 与 1.20.2.1 官方 documentation/{modifiers,triggers,effects}_documentation.md，构建链已迁至 prism_protocol_code/src/（入口 python -m prism_protocol_code.src.build），内置 audit.py 全量校验结果为 unknown = 0、括号 = 0、重复键 = 0。8.14 工厂共享已收缩至 1936 年有工业数据的 87 国；v0.10.1 的启动窗口奖励见 8.2，v0.10.2 的端点减负见 3.6.1，逐版变更见 8.14 末尾的实装变更说明。mod 版本规则 x.y.z（第一位彻底翻新、第二位大更新、第三位小更新）；每次更新均打包 zip 留在工作空间并同步修改说明文档。目录页码沿用 v2.15 排版参考。
+[P16] 2026 年 12 月
+[P17] 
+[P18] 目　录
+[P19] 
+[P20] 
+[P21] 第一章　设计总纲
+[P22] 1.1　一句话定位
+[P23] 棱镜协议不是架空国家，而是挂在葡萄牙（POR）专属国策树上的一条政治线分支，也是完成分支后创建的阵营名字。它的入口是完成国策「棱镜协议」后出现的启动窗口：走完原版「间谍之都」、情报机构已建成、萨拉查执政即可点亮「棱镜协议」国策；国策完成时写入 POR_prism_unlocked 并激活权力平衡条，随后可点一次性启动决议（0 政治点）打开后续窗口。原「1936.2.1 之前」与「1937.1.1 之后」的日期门槛以及自动补全原版国策的逻辑均已删除——国策完成后随时可点启动决议，不再有「1936 年 2 月 1 日之前」那种开局一个月的死线。
+[P24] 这条线把「间谍系统」从辅助功能提升为第三条资源轴：不靠数值碾压，而靠信息差与装备结构的可预测性，在对手做出反应之前完成一次不可逆的局部突破。历史上，萨拉查政权在 1933 年就成立了情报与防务机构 PVDE，是「中立小国靠情报立国」的真实原型；本方案把这个历史事实翻译成游戏机制——中立国家早期没有阵营保护，棱镜协议就是葡萄牙为自己铸造的那把伞，而开局的「美联邦」（美国与傀儡菲律宾同营）则示范了阵营机制的三条红利，第八章会全部收为己用。
+[P25] 
+[P26] 1.2　为什么是这三根支柱
+[P27] 原始的构想里有一个隐含矛盾：既想通过「禁止生产」来强制玩家走某条路线，又希望权力平衡提供双向选择。这两件事在引擎层面是冲突的——真正的禁止会让平衡轴失去意义，因为无论滑到哪里，可造的东西都一样。
+[P28] 因此本方案把「禁止」拆成两层，形成三根互相咬合的支柱：
+[P29] 权力平衡：决定你「想」怎么打，提供双向的、可逆的战术倾斜。
+[P30] 装备分流：决定你「能」怎么打。两端用造价写死，中间用模块定价——不是全线封锁，而是让「走错边」在账面上直接不成立。
+[P31] 情报体系：决定你「看得见」什么，把信息本身变成一种可以投资、可以变现的资源。
+[P32] 
+[P33] 三者之间的关系是：权力平衡的位置决定情报体系输出什么形态的情报，而情报体系又反过来加速权力平衡的推移。装备分流则是这条闭环的物理载体——它在纸面上看起来只是几行造价数字，实际上是把玩家的生产决策和战场选择绑在了一起。
+[P34] 
+[P35] 1.3　「小柜子第九条」：千禧黎明的日本宪法锁
+[P36] 「小柜子第九条」不是保加利亚那一组精神。保加利亚的 BUL_army_restrictions_aat 确实是原版「真禁止」的语法基准——它靠 can_be_produced 从装备定义层封死底盘——但它只是先例，不是第九条。第九条在千禧黎明（Millennium Dawn）里，是日本的一整套宪法机制：一条权力平衡（JAP_article_nine）、一枚动态修正（JAP_article9_modifier），以及一串挂在两者之间的决议与国策。你在游戏里看到的那层 debuff，是动态修正在界面上的投影。
+[P37] 这套机制分三层。第一层是权力平衡，定义在 common/bop/JAP.txt：左端 self-defence、右端 warfare，五档区间。最左一档（−1 ~ −0.60）同时给了三样东西：数值上是 army_attack_factor = −0.50 配 army_core_attack_factor = 0.60（出门打不动、守家打得动）、recruitable_population_factor = −0.80、production_cost_max_carrier 一族按舰种封顶；规则上则是 on_activate 里的三把锁——set_rule = { can_not_declare_war = yes }、set_rule = { can_create_factions = no }、country_lock_all_division_template = yes。
+[P38] 第二层是动态修正，见 common/dynamic_modifiers/99_JAP_dynamic_modifiers.txt 的 JAP_article9_modifier。它的每一条数值都不写常量，而是指向脚本变量（JAP_stability_factor_article9 等），由决议与国策按 −0.025 一步往下削，clamp_variable 到 0 为止。所以第九条不是一枚固定的 debuff，而是一条连续的「修宪进度」：界面上一枚精神，背后是十几个变量。
+[P39] 第三层是出口。JAP_article_nine_transition_comittee 国策的 available 直接写 power_balance_value = { id = JAP_article_nine value > 0.70 }——档位不到右端，国策根本不亮；完成后把整条轴冻结，再把第九条彻底摘掉。
+[P40] 这套结构比保加利亚先例多的只有一件事：真禁止被焊在了平衡条上。can_be_produced 是装备定义里的死门，装上就不可逆；MD 把门做成档位的函数，档位一动，门自己开合。1.2 里那个「真禁止会让平衡轴失去意义」的矛盾，在这里被解开了——禁止不必是永久的，它可以只是「当前档位的属性」。这是本方案愿意借它的根本原因。
+[P41] 但只能借一部分。MD 的左端是一个「不可参战国」：宣战权、阵营创建、编制全部锁死，兵源 −80%，攻防 −50%。在单机里这符合战后日本的宪法现实；在 PVP 里，它等于把葡萄牙从棋盘上拿走——对手只要不理你，你就没有存在感。所以 3.6 只借三样：核心领土剪刀（守家强、出门弱）、可挂摘的硬锁（只锁宣战权与编制，且只在自愿进入的档位生效）、以及写进档位的 AI 修正（第九章整章都在用）。两样明确不借：宣战权的全程封锁，和动态修正加变量的双层状态机——棱镜协议只有八档，用精神挂摘已经够；再叠一层变量，读档与回滚都容易出错。
+[P42] 还有一处必须点明的坑：MD 的 JAP.txt 五个 range 全部只写 on_activate，没有 on_deactivate。在它的语境里这没问题——can_not_declare_war 从 −1 到 +1 全程锁着，回退时无需撤销。但棱镜协议的档位会来回滑，照抄就会留下一把永远打不开的锁。这是 3.4 那条「on_deactivate 必须写全」的第二个证据，也是移植时最容易踩的地方。
+[P43] 
+[P44] 1.4　三条设计铁律
+[P45] 在进入具体实现之前，先确立三条贯穿全文的约束，后文所有的数值选择都以这三条为准绳：
+[P46] 
+[P47] 可逆但有摩擦。任何一次权力平衡的移动都必须能够被反向抵消，但反向的代价要高于正向——鼓励坚定，惩罚摇摆。
+[P48] 优势必有对应成本。左侧拿到装甲与速度，就要在造价与产能上还债；右侧拿到防御与稳定，就要在机动与突破上让步。没有免费的午餐。
+[P49] 情报不可替代，但可以被反制。反间谍与加密永远有对应手段，任何情报优势都不能是绝对穿透，否则 PVP 会退化成「谁先点出间谍谁赢」。
+[P50] 第二章　接口可行性核验
+[P51] 2.1　核验方法
+[P52] 本章所有结论均来自对本地游戏文件的直接检索，版本为 1.20.2.1（Operation Postern v1.20.2.1.0f3f）；原 1.17.3 的接口核验结论保留为设计基线，实装口径以各章标注的 mod v0.10.2 为准（v0.10.0 已按 1.20.2.1 官方接口文档与 VNR v3.6 做全量审计，unknown = 0）。凡标注「已验证」的条目，均给出了原版文件中的实际用例；标注「需绕行」的条目，说明引擎没有直接接口，必须用替代方案；标注「不可达」的条目，说明在纯脚本层面无法实现，需要调整设计。
+[P53] 这份核验的意义在于：先把能做的和不能做的分清楚，再谈数值。否则很容易设计出一套纸面漂亮、实装跑不起来的方案。
+[P54] 
+[P55] 2.2　结论速查
+[P56] 下表按「需求 → 接口 → 结论」的顺序，列出本方案涉及的全部关键需求。这是全文最重要的一张表，后文所有章节都是对它的展开。
+[P57] 
+[P58] 
+[P59] 2.3　四个必须说清楚的限制
+[P60] 核验过程中发现了四处与原构想存在偏差的地方，它们会直接影响设计，需要单独说明。
+[P61] 
+[P62] 2.3.1　造价上限只存在于海军
+[P63] 原版提供了 production_cost_max_ship_hull_carrier、production_cost_max_ship_hull_cruiser、production_cost_max_ship_hull_heavy 三个绝对造价上限，这是伦敦海军条约体系的实现基础。它们的语义是「你可以随意设计，但只有落在限制内的设计才能投产」。另外，这个修正项其实是带参数的一族（production_cost_max_<NavalEquipment>），修正项文档列出的可作用类型还包含 ship_hull_light 与 ship_hull_submarine——原版没有用例，但 5.4 给轻型舰体设上限在语法上成立。
+[P64] 然而陆军和空军没有任何对应接口。「限制造价」这条路在陆地上走不通，只能用百分比增减来近似，无法做到硬性封顶。
+[P65] 应对方式分两层。第一层是倍率封锁：既然没有绝对上限，就把「不该造的东西」的造价推到造不起——轻坦乘到 ×2.2 之后，一辆 5 IC 的车变成 11 IC，与中坦同价，而它的战场价值不到中坦的六成。这不是禁止，是让选择在账面上就分出胜负，具体标定见 4.6。第二层才是按模块定价：引擎为每一个坦克模块单独提供了设计花费修正（modifier_module_tank_diesel_engine_design_cost_factor 一族），可以精确做到「引擎模块免费、装甲模块加价」，让倍率封锁管整车、模块定价管配置。两层合起来，才形成足够陡峭的梯度。
+[P66] 
+[P67] 2.3.2　没有「按装备类型」的国家级属性修正
+[P68] 这是最容易踩的坑。很多人以为可以写一条「轻坦装甲 +20%」的国民精神，实际上引擎里根本不存在这样的修正项——MODIFIER 列表里没有任何以坦克类型为前缀的战斗属性。
+[P69] 正确的做法是 equipment_bonus 块。它允许在国民精神或国策内部，以装备 archetype 为键，直接修改该类型装备的基础属性。原版的德国、苏联都在用这个机制。语法见下方代码。
+[P70] 
+[P71] # 正确：以装备 archetype 为键，直接改属性
+[P72] equipment_bonus = {
+[P73] light_tank_chassis = {
+[P74] armor_value = 0.25
+[P75] build_cost_ic = -0.15
+[P76] instant = yes
+[P77] }
+[P78] }
+[P79] 
+[P80] instant = yes 的作用是让修建立即生效、且不参与装备升级时的重算。对于国民精神类的固定加成，这个开关应当始终打开，否则会出现读档后数值丢失的问题。
+[P81] 
+[P82] 2.3.3　政变免疫是「门槛」而非「开关」
+[P83] 原版没有「无法被政变」这样的修正项。政变行动的可用性检查里，硬编码了三个稳定度门槛：非主要国家且未开战时要求目标稳定度低于 0.7，未开战时低于 0.5，任何情况下低于 0.35。
+[P84] 这意味着只要把稳定度堆到足够高，政变在数学上就不可能发生。右侧路线给出的 +50% 稳定度加成，配合基础的稳定度投资，足以让三个门槛全部失效。这比硬性免疫更优雅——它是「你稳到没人能煽动」，而不是「系统禁止别人煽动你」。
+[P85] 
+[P86] 2.3.4　触发窗口与美联邦都有精确边界
+[P87] 三个必须先钉死的边界。第一，1.20 中建立情报机构不是决议，而是情报界面上的一个按钮：点击后占用 5 座民用工厂、耗时 30 天（AGENCY_CREATION_DAYS = 30、AGENCY_CREATION_FACTORIES = 5，见 00_defines.lua 的 NOperatives 段），不消耗政治点。它不再是 1936 年的死线，但 30 天的延迟仍要算：根国策「棱镜协议」完成、启动决议亮起时，只有提前建好机构的人能立刻点决议；没建的，从按下按钮那天再等 30 天。
+[P88] 第二，根国策「棱镜协议」不再先认旗帜：走完原版「间谍之都」即可点亮，完成时写入 POR_prism_unlocked、初始化 POR_puppet_count = 0 并激活平衡条；一次性启动决议的 available 改为 has_completed_focus = POR_prism_protocol（不再看日期）；但国策仍要接住一堆随政治与关系变化的条件，所以入口依然由一个一次性决议锚定旗帜，国策只认决议写入的 POR_prism_unlocked。这是 8.2 的核心内容。
+[P89] 第三，「美联邦」阵营是 1.17 新增阵营模板系统的产物：USA 历史文件在 has_dlc = "No Compromise, No Surrender" 的前提下执行 create_faction_from_template = faction_template_usa_commonwealth，你开局能看到美联邦，说明该 DLC 在位。而模板创建这个效果本身并非 DLC 专属——葡萄牙树 3310 行的人民阵线阵营创建就带了 ELSE 兜底（无 DLC 时照样建阵营，只是少一条 add_faction_initiative = 1）。
+[P90] 第三章　权力平衡：左侧与右侧
+[P91] 3.1　轴向定义
+[P92] 权力平衡的标识符定为 POR_spear_vs_shield，取值区间 -1 到 1，初始值为 0。左端为「左侧」（进攻侧，旧称长矛），右端为「右侧」（防守侧，旧称盾牌）。本文此后一律用左侧与右侧指方位，「长矛」「盾牌」只作为精神与文本的旧称保留——这样七档读起来才顺：左端点、偏左二、偏左一、平衡派、偏右一、偏右二、右端点。
+[P93] 全轴拆成七档，以 0.25 为步长对称展开：左端点（-1.00 ~ -0.75）、偏左二（-0.75 ~ -0.50）、偏左一（-0.50 ~ -0.25）、平衡派（-0.25 ~ 0.25）、偏右一（0.25 ~ 0.50）、偏右二（0.50 ~ 0.75）、右端点（0.75 ~ 1.00）。之所以不用五档，是因为 PVP 中存在大量「稍微偏一点」的中间态：三档的粒度太粗，玩家感觉不到自己的投资；七档则让每一次推条都有明确的收益反馈，同时把「偏左一」与「偏左二」这种「还能回头」的位置单独留出来。
+[P94] 
+[P95] 3.2　区间划分与核心数值
+[P96] 下表是七档的完整定义。区间互斥：只有当前值所在的那一档生效，不会从中间往两端累加。走到 -0.85 时只吃左端点这一档，中间各档的数值不会叠进来。原版巴西（BRA_political_military_balance）与千禧黎明的日本（JAP_article_nine）都是这个写法——每一档写全套数值。设计时按「单档绝对值」配平，不要按「叠加后的总量」配平。
+[P97] 
+[P98] 
+[P99] 3.3　完整定义代码
+[P100] 以下为 common/bop/POR_spear_vs_shield.txt 的完整内容（旧的三档版本，可直接落地运行；七档的改造清单见 3.7.1，结构不变、只换 range）。只需补上图标定义与本地化。
+[P101] 
+[P102] POR_spear_vs_shield = {
+[P103] initial_value = 0
+[P104] left_side = POR_bop_spear
+[P105] right_side = POR_bop_shield
+[P106] decision_category = POR_bop_category
+[P107] 
+[P108] # ===== 中央僵局：两边都不专精 =====
+[P109] range = {
+[P110] id = POR_bop_deadlock
+[P111] min = -0.1
+[P112] max = 0.1
+[P113] modifier = {
+[P114] stability_factor = 0.05
+[P115] war_support_factor = -0.05
+[P116] }
+[P117] on_activate = {
+[P118] add_ideas = POR_deadlock_idea
+[P119] }
+[P120] on_deactivate = {
+[P121] remove_ideas = POR_deadlock_idea
+[P122] }
+[P123] }
+[P124] 
+[P125] # ===== 长矛侧 =====
+[P126] side = {
+[P127] id = POR_bop_spear
+[P128] icon = GFX_bop_POR_spear_side
+[P129] 
+[P130] range = {
+[P131] id = POR_bop_spear_extreme
+[P132] min = -1
+[P133] max = -0.7
+[P134] modifier = {
+[P135] army_speed_factor = 0.15
+[P136] breakthrough_factor = 0.20
+[P137] army_attack_factor = 0.10
+[P138] supply_consumption_factor = 0.15
+[P139] stability_factor = -0.10
+[P140] }
+[P141] on_activate = {
+[P142] add_ideas = POR_spear_extreme_idea
+[P143] }
+[P144] on_deactivate = {
+[P145] remove_ideas = POR_spear_extreme_idea
+[P146] }
+[P147] }
+[P148] 
+[P149] range = {
+[P150] id = POR_bop_spear_strong
+[P151] min = -0.7
+[P152] max = -0.4
+[P153] modifier = {
+[P154] army_speed_factor = 0.10
+[P155] breakthrough_factor = 0.12
+[P156] army_attack_factor = 0.06
+[P157] supply_consumption_factor = 0.10
+[P158] }
+[P159] on_activate = {
+[P160] add_ideas = POR_spear_strong_idea
+[P161] }
+[P162] on_deactivate = {
+[P163] remove_ideas = POR_spear_strong_idea
+[P164] }
+[P165] }
+[P166] 
+[P167] range = {
+[P168] id = POR_bop_spear_mild
+[P169] min = -0.4
+[P170] max = -0.1
+[P171] modifier = {
+[P172] army_speed_factor = 0.05
+[P173] breakthrough_factor = 0.05
+[P174] }
+[P175] on_activate = {
+[P176] add_ideas = POR_spear_mild_idea
+[P177] }
+[P178] on_deactivate = {
+[P179] remove_ideas = POR_spear_mild_idea
+[P180] }
+[P181] }
+[P182] }
+[P183] 
+[P184] # ===== 盾牌侧 =====
+[P185] side = {
+[P186] id = POR_bop_shield
+[P187] icon = GFX_bop_POR_shield_side
+[P188] 
+[P189] range = {
+[P190] id = POR_bop_shield_extreme
+[P191] min = 0.7
+[P192] max = 1
+[P193] modifier = {
+[P194] army_defence_factor = 0.25
+[P195] army_armor_defence_factor = 0.15
+[P196] stability_factor = 0.30
+[P197] army_speed_factor = -0.10
+[P198] }
+[P199] on_activate = {
+[P200] add_ideas = POR_shield_extreme_idea
+[P201] }
+[P202] on_deactivate = {
+[P203] remove_ideas = POR_shield_extreme_idea
+[P204] }
+[P205] }
+[P206] 
+[P207] range = {
+[P208] id = POR_bop_shield_strong
+[P209] min = 0.4
+[P210] max = 0.7
+[P211] modifier = {
+[P212] army_defence_factor = 0.15
+[P213] army_armor_defence_factor = 0.10
+[P214] stability_factor = 0.15
+[P215] }
+[P216] on_activate = {
+[P217] add_ideas = POR_shield_strong_idea
+[P218] }
+[P219] on_deactivate = {
+[P220] remove_ideas = POR_shield_strong_idea
+[P221] }
+[P222] }
+[P223] 
+[P224] range = {
+[P225] id = POR_bop_shield_mild
+[P226] min = 0.1
+[P227] max = 0.4
+[P228] modifier = {
+[P229] army_defence_factor = 0.08
+[P230] stability_factor = 0.05
+[P231] }
+[P232] on_activate = {
+[P233] add_ideas = POR_shield_mild_idea
+[P234] }
+[P235] on_deactivate = {
+[P236] remove_ideas = POR_shield_mild_idea
+[P237] }
+[P238] }
+[P239] }
+[P240] }
+[P241] 
+[P242] 3.4　为什么用 on_activate 挂精神，而不是直接写修正
+[P243] 这是本方案最关键的一个架构决策，值得单独说明。
+[P244] BOP 的 range 里确实可以直接写 modifier 块，但它只接受国家级的通用修正。而本方案需要的大量效果——轻坦装甲、重坦造价、鱼雷伤害——都属于装备级修正，无法写进 range。
+[P245] 解决方案是：range 只负责国家级的粗粒度效果（速度、突破、稳定度），装备级的细粒度效果全部封装进国民精神，通过 on_activate / on_deactivate 动态挂载。这样做的额外好处是玩家可以在国家精神栏里直观看到自己当前吃到了哪些加成，而不是对着一行行代码猜。
+[P246] 需要注意的是 on_deactivate 必须写全。BOP 在区间切换时不会自动清除上一个区间的精神，如果漏写，玩家会永久累积所有档位的加成，直接导致平衡崩坏。
+[P247] 
+[P248] 3.5　推条手段与即时重复设计
+[P249] 权力平衡本身只是一个容器，真正决定玩法的是「怎么推」。本方案设计了四类推条手段，分别对应不同的游戏阶段。
+[P250] 
+[P251] 
+[P252] v0.9.0 起实装口径（v0.10.2 未变）：本方案原设的「反向成本翻倍 + 冷却延长 50%」摩擦并未实装。当前「向左一格 / 向右一格」仅保留在权力平衡窗口（POR_bop_category），15 政治点、每次立刻 ±0.10，无 days_remove、无 days_re_enable、无锁旗标与每日解锁 tick，按钮点击后不会消失，可连续点击直到平衡条到端点（左端 -1 / 右端 +1）。紧急释宪另计：150 政治点、180 天冷却，只在右端点（> 0.75）可用，立刻把平衡条推回 -0.25 同时返还 50 政治点并挂 90 天 +5% 稳定度精神。
+[P253] 3.6　宪法锁与核心领土剪刀（借自第九条）
+[P254] 这一节回答两个问题：第九条那套「真禁止」怎么借，才不至于把葡萄牙变成不可参战国；以及「守家强、出门弱」这个第九条唯一的战术灵魂，怎么落到棱镜协议的档位上。前者是结构问题，后者是数值问题，分开说。
+[P255] 
+[P256] 3.6.1　宪法冻结：挂在右端点上
+[P257] 七档之后，右端点（0.75 ~ 1.00）同时承担两件事：右侧装备最便宜，以及宪法冻结。把锁挂在端点而不是整个右半轴，是因为端点与偏右二必须区分开：偏右二的玩家还保留「少量出轻装」的余地（×2.2），一旦走到端点，这个余地也没了，锁才有意义。
+[P258] 写法上有一个硬性要求：因为区间互斥，端点必须写全套数值，不能只写增量。3.3 里把右端点 range 的 min 设成 0.75，modifier 补齐，其余一字不动。
+[P259] 
+[P260] # common/bop/POR_spear_vs_shield.txt —— 盾牌侧第四档
+[P261] range = {
+[P262]         id = POR_bop_shield_frozen
+[P263]         min = 0.75
+[P264]         max = 1
+[P265] 
+[P266]         # 区间互斥：本档写全套数值，不写增量
+[P267]         modifier = {
+[P268]                 army_defence_factor = 0.35
+[P269]                 army_armor_defence_factor = 0.20
+[P270]                 stability_factor = 0.35
+[P271]                 army_speed_factor = -0.10
+[P272] 
+[P273]                 # ---- 冻结的代价 ----
+[P274]                 war_support_factor = -0.10
+[P275]                 recruitable_population_factor = -0.15
+[P276]         }
+[P277] 
+[P278]         on_activate = {
+[P279]                 add_ideas = POR_shield_frozen_idea
+[P280]                 country_lock_all_division_template = yes
+[P281]                 set_rule = { can_not_declare_war = yes }
+[P282]         }
+[P283]         on_deactivate = {
+[P284]                 remove_ideas = POR_shield_frozen_idea
+[P285]                 country_lock_all_division_template = no
+[P286]                 set_rule = { can_not_declare_war = no }
+[P287]         }
+[P288] }
+[P289] 
+[P290] # 与 range 配套的精神：装备级与空间级修正都挂在这里
+[P291] POR_shield_frozen_idea = {
+[P292]         allowed = { always = yes }
+[P293]         removal_cost = -1
+[P294]         modifier = {
+[P295]                 army_core_defence_factor = 0.30
+[P296]                 army_attack_factor = -0.10
+[P297]         }
+[P298]         # equipment_bonus 段直接复制 POR_shield_extreme_idea
+[P299] }
+[P300] 代码：盾牌侧第四档。on_deactivate 必须把两把锁逐一撤销——这是 MD 的 JAP.txt 没有做、而本方案必须做的事。
+[P301] 数值取舍说三句。全域防御从极端档的 0.25 提到 0.35，装甲防御从 0.15 提到 0.20，稳定度从 0.30 提到 0.35——冻结档必须真的更硬，否则两把锁换不来任何东西。核心领土再叠一层：极端档的精神给 0.20，冻结档给 0.30，于是本土等效防御从 +0.45 抬到 +0.65。这样「冻结」不是单纯的数值升级，而是把强度从「国土之外」搬到「国土之内」。代价是 war_support_factor = −0.10 与 recruitable_population_factor = −0.15——一部冻结的宪法不会让国民更想打仗，也不会让征兵更容易。人力上限取 −0.15 是估值，压到 −0.25 会让盾牌侧在防守战里填不满线，列入附录 D 校准。另外，POR_shield_frozen_idea 必须是 POR_shield_extreme_idea 的副本再加两行，不能另写一份——装备级加成（4.3 的整套 equipment_bonus）只能有一份来源，写重了就是双倍。
+[P302] 
+[P303] 3.6.2　两把锁，与一把没上的锁
+[P304] MD 用了三把锁：宣战权、阵营创建、编制冻结。本方案只上两把——编制冻结与宣战封锁；阵营创建那一把不上，空缺的位置用一条人力修正填。理由逐个说。
+[P305] 编制冻结（country_lock_all_division_template = yes）。锁编制，不锁装备：玩家仍能生产、仍能换装、仍能改设计，但不能新增或改组师模板。MD 用它表达「自卫队只能维持最小必要能力」，在本方案里它对应「冻结期国防预算只能维持现状」。对 PVP 的代价是真实的——你不能在开战前突击优化编制，也不能用编制去针对对手的兵种。
+[P306] 宣战封锁（set_rule = { can_not_declare_war = yes }）。这是 MD 最狠的一刀，也是本方案唯一挂在「自愿档位」上的锁。理由是 PVP 的主动权：一个国家如果连第一枪都不能开，对手就可以完全无视它。所以它不覆盖整个右半轴，只覆盖端点 0.75 以上，并配一条随时可用的退出决议（3.6.4）。愿意用「不能开第一枪」换「本土铁壁」的玩家可以走进去；不愿意的停在 0.85 以下，什么都不损失。
+[P307] 阵营创建（set_rule = { can_create_factions = no }）。这一把明确不上。棱镜协议的阵营是整条线的骨架（第八章），锁掉它等于把主干砍了；MD 敢锁，是因为日本的阵营创建不在这条线上，而葡萄牙的阵营要靠这条线自己造出来。
+[P308] 第三件事——「宪法军的人力天花板」——用修正而不是规则：recruitable_population_factor = −0.15。它不是硬锁，玩家仍可以靠国策与动员法案把人力拉回来，只是要付额外代价。锁太多会让这一档变成惩罚箱，而冻结档的设计意图是「用主权换安全」，不是「用一切换安全」。
+[P309] v0.10.2 实装口径（端点减负）：右端点只保留 set_rule = { can_not_declare_war = yes/no } 一把锁，country_lock_all_division_template = yes/no 已从 BOP 与端点精神中删除，玩家仍可修改、训练与改编编制；POR_band_R3 的 recruitable_population_factor 由设计稿的 −0.15 改为 +0.05（适役人口 +5%），其余右端点数值不变。左端点同步减负：海战 debuff 只留 production_cost_max_ship_hull_heavy = 50（写在 POR_band_L3），删掉 production_cost_max_ship_hull_carrier = 50（两处）、ship_hull_heavy 的 naval_speed = −0.10 与 ship_hull_carrier 的 carrier_size = −0.15。这一轮的意图是把设计稿里过重的端点惩罚收敛到「只留造价闸门」，避免端点变成惩罚箱；上一节 3.6.1 的冻结档论证保留为设计基线。
+[P310] 
+[P311] 3.6.3　核心领土剪刀：守家强、出门弱
+[P312] 第九条真正的战术灵魂不是「弱」，而是「不对等」：army_attack_factor = −0.50 与 army_core_attack_factor = 0.60 同时存在，同一支部队在国境线内外的战斗力差出一倍。这条思路可以直接搬到棱镜协议的两端，而且不需要任何硬锁。
+[P313] # 盾牌侧极端档（接在 POR_shield_extreme_idea 的 modifier 内）
+[P314] modifier = {
+[P315]         army_core_defence_factor = 0.20
+[P316]         army_attack_factor = -0.10
+[P317] }
+[P318] 
+[P319] # 冻结档（接在 POR_shield_frozen_idea 内）：同一位置改为 0.30
+[P320] 
+[P321] # 长矛侧（接在 POR_spear_extreme_idea 的 modifier 内）
+[P322] modifier = {
+[P323]         army_core_defence_factor = -0.20
+[P324] }
+[P325] 代码：两侧的核心领土剪刀。全域攻防已经在 3.3 的 range 里给过，这里只补空间维度，避免重复叠加。
+[P326] 读法如下。盾牌侧在自家核心领土上等效防御约 +0.45（0.25 全域 + 0.20 核心），冻结档是 +0.65（0.35 全域 + 0.30 核心）；出了国境线则比原版还弱一成。长矛侧的军队在境外更强，本土则整整少两成防御。这个设计把「选边」从一个数值问题变成了一个空间问题：对手的反制因此有了明确路径——长矛侧的本土是可以被登陆的，盾牌侧的本土几乎打不动，但它的军队也出不来。
+[P327] 可写性没有疑问。army_core_attack_factor 与 army_core_defence_factor 在原版有大量用例：common/ideas/afghanistan.txt 的 111、834、918 行都是正值，954–955 行是负值先例，阿根廷 838 行同族。它们不属于「需要实测」的范畴，唯一要注意的是它只对核心领土生效，殖民地与占领区不吃。
+[P328] 
+[P329] 3.6.4　退出与摩擦
+[P330] 宪法冻结不是单向门。两条退出路径，一条常规、一条紧急。
+[P331] 常规退出：把平衡条推回 0.75 以下。on_deactivate 依次撤销两把锁（country_lock_all_division_template = no、set_rule = { can_not_declare_war = no }），摩擦按 3.5 的规则计算——反向推条的政治点消耗翻倍、冷却延长 50%。
+[P332] 紧急释宪：一条只在该档位可见的决议，一次 −0.25 的强制回推（足以跌出 0.75），花 150 政治点，同时返还 50 政治点并挂一枚 90 天 +5% 稳定度精神。
+[P333] 
+[P334] # common/decisions/POR_prism_decisions.txt
+[P335] POR_prism_emergency_interpretation = {
+[P336]         icon = generic_political_actions
+[P337]         cost = 150
+[P338]         days_re_enable = 180
+[P339] 
+[P340]         available = {
+[P341]                 has_country_flag = POR_prism_unlocked
+[P342]                 power_balance_value = {
+[P343]                         id = POR_spear_vs_shield
+[P344]                         value > 0.75
+[P345]                 }
+[P346]         }
+[P347] 
+[P348]         complete_effect = {
+[P349]                 add_power_balance_value = {
+[P350]                         id = POR_spear_vs_shield
+[P351]                         value = -0.25
+[P352]                 }
+[P353]                 add_timed_idea = {
+[P354]                         idea = POR_emergency_interpretation
+[P355]                         days = 90
+[P356]                 }
+[P357]         }
+[P358] }
+[P359] 代码：紧急释宪。它不改档位定义，只把玩家往反方向推一格——门必须由档位自己开。
+[P360] 这条决议存在的意义不是让玩家随便用，而是保证「被锁死」永远不会变成「无法挽回」——1.4 第一条铁律在硬锁上的兑现。150 政治点大约是一个中等国家两个月的政治点收入，又返还 50 政治点并挂上 90 天 +5% 稳定度加成，足够让「进冻结档」变成一个需要计划的决定，而不是一个可以随手进出的房间。
+[P361] MD 的对应设计是 JAP_article_nine_transition_comittee：一条 power_balance_value > 0.70 才亮的国策，完成后冻结整条轴并摘掉第九条。它证明了一件事——出口必须由档位自己开门。门如果开在档位外面，玩家就会绕过平衡条直接摘锁。本方案的紧急释宪照此办理。
+[P362] 3.7　七档的造价标定：线性下降与端点封锁
+[P363] 七档不是七个名字，是一条可算的几何曲线。偏向侧每向端点走一格，造价乘 0.9（-10%）；背离侧每向端点走一格，造价乘 1.37（+60% → +120% → 禁止）。平衡派不参与这条曲线：它两侧各 +10%，换一份全方面的小幅增强——用一点溢价买全能，而不是用零税买犹豫。
+[P364] 
+[P365] 表：七档造价标定。左侧装备指轻坦、小型机、屏卫舰；右侧装备指重坦、大型机、主力舰与航母。
+[P366] 为什么必须是几何级数、不能是等差：等差的问题在两端。相邻两档如果按等差排，惩罚会在某一格突然从「几乎没差」跳到「完全买不起」，玩家体验不到中间那一步；而偏向侧每格只降 10%，追不上惩罚的斜率，最后只能在「全押」与「不押」之间二选一。几何级数让每一格都是上一格的 1.37 倍，退一格就有一格的收益，退到底才进入禁止。
+[P367] 偏左二、偏右二这两档是特意留的「一号主力位」：对面的装备在这里是 ×2.2，一辆 5 IC 的轻坦变成 11 IC——正好是一辆中坦的价钱。这就是「代价较高但可以少量出」的准确落点：它不再是天价，而是「你用中坦的预算，买了一辆更快的车」。
+[P368] 偏左一、偏右一是「有产能但不能太多」的档：对面 ×1.6，一辆 5 IC 的轻坦变成 8 IC——比中坦便宜，但比轻坦贵六成。你可以维持一条小产线，但它会持续吃掉你的工厂；想多造，就得从主战线抽产能。
+[P369] 平衡派不是「没有代价的中立」，而是「用一点溢价买全能」：两侧装备一律 +10%，换一份全方面的小幅增强——建造速度 +5%、科研 +2%、陆空攻防各 +3%、舰队协调 +5%。它不追求任何一条线的极值，但也没有任何一项短板。在一局里稳定输出、稳定爬科技，就是它的收益；而 +10% 的溢价保证它不会成为「不选边还最舒服」的躺平选项。
+[P370] 
+[P371] 3.7.1　3.3 的代码要怎么改
+[P372] 3.3 给的是旧的三档版本。改成七档不需要重写结构，只需要按下面这张清单改 range：
+[P373] 保留左端点（-1.00 ~ -0.75）与右端点（0.75 ~ 1.00），把原「极端档」的边界从 -0.70 / 0.85 改成 -0.75 / 0.75。
+[P374] 删掉原来的「强势档」与「温和档」，各替换成两档：偏左二 / 偏左一、偏右二 / 偏右一，边界按 0.25 步长切。
+[P375] 把「僵局」改名「平衡派」，区间仍是 -0.25 ~ 0.25，modifier 加上两侧各 +25% 的造价。
+[P376] 原来的「宪法冻结」（0.85 ~ 1.00）并入右端点：右端点既是造价封锁点，也是宪法锁的挂载点，3.6 的两把锁直接挪到右端点的 on_activate。
+[P377] 改完之后每个 range 仍然只写「该档的绝对值」，不写增量——这条在 3.2 已经说过，七档之后更重要，因为档与档之间的差值变小了，按增量写会立刻穿帮。
+[P378] 
+[P379] 3.7.2　全装备的七档标定：三张表管到底
+[P380] 3.7 给的是抽象倍率，落到具体装备上要换算法：陆军与空军用造价倍率（equipment_bonus 的 build_cost_ic），海军用造价上限（production_cost_max_ship_hull_*）。下面三张表是全部装备的唯一真源——第四、五、六章的代码块只是端点档的示例，其余六档一律按表生成，不再另写。
+[P381] 为什么未限制的船体不写上限、而不是写一个很大的数：production_cost_max 的语义是「超过就不许造」，9999 看起来像无限，其实是一道真实的闸门——VNR 的超重战列舰可以越过 9999 IC，写上去等于顺手把它也封了。未限制就不写这一行，这是唯一不会误伤的做法，也让代码读起来诚实：出现了哪个键，就说明封了哪类船。
+[P382] 
+[P383] 表：陆军底盘造价（build_cost_ic）。中坦恒为 0——中间档必须两侧同价，现代坦同理，只是它不吃任何端点封锁。
+[P384] 空军沿用同一套倍率，只是把三条线缩成两条：小型机与大型机互为端点，中型机恒为 0，作为「两边都能用」的中立选项。
+[P385] 
+[P386] 表：空军机体造价（build_cost_ic）。数值与陆军同构，便于玩家用一套直觉读两条线。
+[P387] 海军只有三档，不是七档。原因很实在：hull 的选择是离散的——驱逐舰、轻巡、重巡、战巡、战列舰、航母，玩家要么造得起某一级，要么造不起，中间没有「稍微贵一点」的连续空间。所以按阵位只留三个状态：左端点封中排与后排（重舰与航母的上限压到 50），中间五档什么都不封，右端点封前排（轻舰体压到 50）。中排里的重巡是唯一例外——它与轻巡共用一个 cruiser hull，hull 级上限会把轻巡一起封掉，所以重巡只能靠「角色模块加价」单独处理，见 5.3。
+[P388] 
+[P389] 表：海军按阵位的封锁表。左端封中排与后排，右端封前排，中间五档不设限；「不设限」在代码里就是不写这一行。
+[P390] 三张表合起来，每一档就是一枚精神：国家级修正 + 全装备造价，一次挂上、一次摘掉。七档七枚，互斥，由 range 的 on_activate / on_deactivate 切换。这是唯一不会漏项的组织方式——把造价写在 range 的 modifier 里，equipment_bonus 会被静默忽略（3.4 已经解释过），写在七枚精神里则一目了然。
+[P391] 
+[P392] # 以左端点为例：一枚精神 = 本档全部国家级修正 + 全部装备造价
+[P393] POR_band_L3 = {
+[P394]         allowed = { always = yes }
+[P395]         removal_cost = -1
+[P396]         modifier = {
+[P397]                 army_defence_factor = -0.10
+[P398]                 army_attack_factor = 0.20
+[P399]                 ...
+[P400]         }
+[P401]         equipment_bonus = {
+[P402]                 light_tank_chassis = { build_cost_ic = -0.30 instant = yes }
+[P403]                 heavy_tank_chassis = { build_cost_ic = 1000000 instant = yes }
+[P404]                 small_plane_airframe = { build_cost_ic = -0.30 instant = yes }
+[P405]                 large_plane_airframe = { build_cost_ic = 1000000 instant = yes }
+[P406]         }
+[P407]         production_cost_max_ship_hull_heavy = 50
+[P408]         production_cost_max_ship_hull_carrier = 50
+[P409] }
+[P410] 代码：一枚档位精神的骨架。七枚同构，只有数值按三张表换。
+[P411] # 平衡派：造价 +10%，换全方面小幅增强
+[P412] POR_band_C1 = {
+[P413]         allowed = { always = yes }
+[P414]         removal_cost = -1
+[P415]         modifier = {
+[P416]                 construction_speed = 0.05
+[P417]                 research_speed_factor = 0.02
+[P418]                 army_defence_factor = 0.03
+[P419]                 army_attack_factor = 0.03
+[P420]                 air_agility_factor = 0.03
+[P421]                 air_attack_factor = 0.03
+[P422]                 naval_coordination = 0.05
+[P423]         }
+[P424]         equipment_bonus = {
+[P425]                 light_tank_chassis = { build_cost_ic = 0.10 instant = yes }
+[P426]                 heavy_tank_chassis = { build_cost_ic = 0.10 instant = yes }
+[P427]                 small_plane_airframe = { build_cost_ic = 0.10 instant = yes }
+[P428]                 large_plane_airframe = { build_cost_ic = 0.10 instant = yes }
+[P429]         }
+[P430] }
+[P431] 代码：平衡派的精神。不加任何上限，只在两侧同时 +10%，用七项小增强补偿。
+[P432] 
+[P433] 还剩一个必须提前说清楚的副作用：七枚精神意味着同一时刻只有一枚生效，玩家在偏左一与偏左二之间来回推时，精神会被反复挂摘。equipment_bonus 带 instant = yes 可以对冲读档丢失，但生产线上的在造单位不会重算价格——所以推条的成本要按「下一次开工」算，这在 3.5 的推条摩擦里已经计过一次。
+[P434] 
+[P435] 第四章　陆军：底盘分流
+[P436] 4.1　分流的总体逻辑
+[P437] 陆军的分流不按「能不能造」来划分，而按「造什么划算」来划分。四个底盘等级在两个极端下的定位如下。
+[P438] 
+[P439] 
+[P440] 中型与现代底盘「按模块定价」的需求，恰好踩在引擎的能力边界上，需要单独说明。引擎没有「速度模块生产费 -100%」这种修正——模块在生产层面的 IC 花费是设计器里的静态数据；但引擎为每一个模块单独提供了「设计花费」修正（modifier_module_tank_*_design_cost_factor），作用于坦克设计器里花费的陆军经验。方案把两层叠加使用：设计层精确到「哪类模块免费、哪类模块加价」，生产层用 equipment_bonus 调整车体价格与属性，两侧的模块选择因此都有了真实的价格信号。
+[P441] 这里还有一个关键先例：现代底盘要的「堑壕值提升」，靠的是原版推土铲模块 dozer_blade 写下的 entrenchment = 1——它证明 entrenchment 属于坦克的属性池，可以直接写进 equipment_bonus。
+[P442] 表格里「衍生车体」一行是 1.17 送来的礼物：Musketeer 版本把自行防空炮、自行火炮、坦克歼击车从「坦克的另一种造法」升级成了独立的装备 id（*_tank_aa_chassis / *_tank_artillery_chassis / *_tank_destroyer_chassis 一族，在 x_tank_chassis.txt 里以 duplicate_archetypes 从基础底盘派生，营的 need 直接指向这些新 id）。「加强坦克但不加强歼击车」因此在装备层第一次成为可精确表达的事——这是本章陆军分流从四级底盘扩展为全兵种清单的技术前提。在 VNR 依赖链下（RT56 会重调陆军数值），这些百分比修正与结构不受影响，绝对数值需在 RT56 环境重校。
+[P443] 
+[P444] 4.2　左侧实现
+[P445] 长矛侧的核心是「轻装为主力，机动先行」。轻型底盘同时获得造价下浮与性能提升；中型底盘把价格信号下沉到模块层——速度模块免费、装甲模块加价；摩托化、机械化、装甲车、骑兵与自行车营拿到底盘之外的第二层加强；重型底盘造价写死（+100000000%），等于从生产面板上删掉。
+[P446] 
+[P447] # common/ideas/POR_spear_extreme.txt
+[P448] POR_spear_extreme_idea = {
+[P449] allowed = { always = yes }
+[P450] removal_cost = -1
+[P451] 
+[P452] # ---- 轻型底盘：全面强化 ----
+[P453] equipment_bonus = {
+[P454] light_tank_chassis = {
+[P455] build_cost_ic = -0.20
+[P456] armor_value = 0.30
+[P457] soft_attack = 0.20
+[P458] hard_attack = 0.10
+[P459] maximum_speed = 0.15
+[P460] reliability = 0.10
+[P461] breakthrough = 0.15
+[P462] instant = yes
+[P463] }
+[P464] 
+[P465] # ---- 中型底盘：提速 + 整车造价微降 ----
+[P466] medium_tank_chassis = {
+[P467] maximum_speed = 0.15
+[P468] reliability = -0.05
+[P469] instant = yes
+[P470] }
+[P471] 
+[P472] # ---- 重型底盘：造价写死，等于禁止 ----
+[P473] heavy_tank_chassis = {
+[P474] build_cost_ic = 1000000   # +100000000%，等于禁止
+[P475] maximum_speed = -0.20
+[P476] reliability = -0.15
+[P477] instant = yes
+[P478] }
+[P479] 
+[P480] # ---- 现代底盘：速度模块免费，速度换取突破与攻击 ----
+[P481] modern_tank_chassis = {
+[P482] maximum_speed = 0.20
+[P483] breakthrough = 0.20
+[P484] soft_attack = 0.10
+[P485] hard_attack = 0.10
+[P486] instant = yes
+[P487] }
+[P488] 
+[P489] # ---- 机动部队：摩托化、机械化、装甲车 ----
+[P490] motorized_equipment = {
+[P491] build_cost_ic = -0.20
+[P492] instant = yes
+[P493] }
+[P494] mechanized_equipment = {
+[P495] build_cost_ic = -0.10
+[P496] instant = yes
+[P497] }
+[P498] armored_car_equipment = {
+[P499] build_cost_ic = -0.25
+[P500] instant = yes
+[P501] }
+[P502] }
+[P503] # ---- 模块设计花费 + 机动兵种营级修正 ----
+[P504] modifier = {
+[P505] motorized_attack_factor = 0.10
+[P506] mechanized_attack_factor = 0.10
+[P507] cavalry_attack_factor = 0.15
+[P508] modifier_army_sub_unit_bus_attack_factor = 0.15
+[P509] modifier_module_tank_diesel_engine_design_cost_factor = -1
+[P510] modifier_module_tank_petrol_electric_engine_design_cost_factor = -1
+[P511] modifier_module_tank_gas_turbine_engine_design_cost_factor = -1
+[P512] modifier_module_tank_riveted_armor_design_cost_factor = 0.5
+[P513] modifier_module_tank_cast_armor_design_cost_factor = 0.5
+[P514] modifier_module_tank_welded_armor_design_cost_factor = 0.5
+[P515] }
+[P516] }
+[P517] 
+[P518] modifier 里的内容分两组。前四条是营级兵种修正：motorized、mechanized、cavalry 的 attack_factor 在原版精神里被广泛使用（阿富汗、智利、英属印度都有现成先例）；modifier_army_sub_unit_bus_attack_factor 是营 id 级语法的直接套用——自行车营（1.17 的 bus 营）没有专属类别修正，就按营 id 精确点名。后六条 modifier_module_tank_*_design_cost_factor 对应坦克设计器里的三类引擎（柴油、油电、燃气轮机）与三类装甲（铆接、铸造、焊接），-1 意味着设计时挂这类模块不消耗陆军经验，0.5 意味着花费上浮一半。
+[P519] 
+[P520] build_cost_ic 是乘法叠加，不是加法。当多个来源（国策、精神、设计商、经济法案）同时提供造价修正时，最终结果是连乘的。写到 1000000 这一档时，连乘已经没有意义——一辆 5 IC 的坦克会变成五百万 IC，没有任何生产线能容纳它。这不是「让它变贵」，是让它在生产面板上直接失去意义；而它仍然是 modifier，仍然随档位挂摘，所以比 can_be_produced 更适合会来回滑的平衡轴。
+[P521] 
+[P522] 4.3　右侧实现
+[P523] 盾牌侧的核心是「重装与步兵为盾」。这里有一个反直觉的地方：盾牌侧不是「不鼓励」轻型底盘，而是把它的造价写死——build_cost_ic = 1000000，等于从生产面板上删掉它；与此同时，徒步步兵、牵引式火炮与全部衍生车体（自行防空炮、自行火炮、坦克歼击车、超重系）构成防线的纵深——这条路线的地面力量是「便宜的海量步兵 + 昂贵的正面铁锤 + 专精的支援衍生」。
+[P524] 
+[P525] # common/ideas/POR_shield_extreme.txt
+[P526] POR_shield_extreme_idea = {
+[P527] allowed = { always = yes }
+[P528] removal_cost = -1
+[P529] 
+[P530] equipment_bonus = {
+[P531] # ---- 轻型底盘：造价写死、装甲削薄、伤害降低 ----
+[P532] light_tank_chassis = {
+[P533] build_cost_ic = 1000000   # +100000000%，等于禁止
+[P534] armor_value = -0.30
+[P535] soft_attack = -0.20
+[P536] hard_attack = -0.15
+[P537] maximum_speed = -0.10
+[P538] instant = yes
+[P539] }
+[P540] 
+[P541] # ---- 中型底盘：增厚 + 整车造价微降 ----
+[P542] medium_tank_chassis = {
+[P543] armor_value = 0.15
+[P544] hardness = 0.05
+[P545] defense = 0.10
+[P546] reliability = 0.05
+[P547] instant = yes
+[P548] }
+[P549] 
+[P550] # ---- 重型底盘：全面强化 ----
+[P551] heavy_tank_chassis = {
+[P552] build_cost_ic = -0.20
+[P553] armor_value = 0.25
+[P554] breakthrough = 0.15
+[P555] reliability = 0.10
+[P556] hard_attack = 0.10
+[P557] instant = yes
+[P558] }
+[P559] 
+[P560] # ---- 现代底盘：装甲模块免费，装甲率、装甲厚度、堑壕值提升 ----
+[P561] modern_tank_chassis = {
+[P562] armor_value = 0.20
+[P563] hardness = 0.05
+[P564] entrenchment = 2
+[P565] instant = yes
+[P566] }
+[P567] 
+[P568] # ---- 超重型底盘：本体与全部衍生 ----
+[P569] super_heavy_tank_chassis = {
+[P570] build_cost_ic = -0.15
+[P571] armor_value = 0.15
+[P572] instant = yes
+[P573] }
+[P574] super_heavy_tank_aa_chassis = {
+[P575] build_cost_ic = -0.10
+[P576] instant = yes
+[P577] }
+[P578] super_heavy_tank_artillery_chassis = {
+[P579] build_cost_ic = -0.10
+[P580] soft_attack = 0.10
+[P581] instant = yes
+[P582] }
+[P583] super_heavy_tank_destroyer_chassis = {
+[P584] build_cost_ic = -0.10
+[P585] hard_attack = 0.10
+[P586] ap_attack = 0.10
+[P587] instant = yes
+[P588] }
+[P589] 
+[P590] # ---- 衍生车体：SPAA / 自行火炮 / 歼击车（按职能给属性） ----
+[P591] # 现代档与 medium / heavy 火炮、歼击车族同构，不重复罗列
+[P592] light_tank_aa_chassis = {
+[P593] build_cost_ic = -0.10
+[P594] air_attack = 0.10
+[P595] instant = yes
+[P596] }
+[P597] medium_tank_aa_chassis = {
+[P598] build_cost_ic = -0.10
+[P599] air_attack = 0.10
+[P600] instant = yes
+[P601] }
+[P602] heavy_tank_aa_chassis = {
+[P603] build_cost_ic = -0.10
+[P604] air_attack = 0.10
+[P605] instant = yes
+[P606] }
+[P607] light_tank_artillery_chassis = {
+[P608] build_cost_ic = -0.10
+[P609] soft_attack = 0.10
+[P610] instant = yes
+[P611] }
+[P612] light_tank_destroyer_chassis = {
+[P613] build_cost_ic = -0.10
+[P614] hard_attack = 0.10
+[P615] ap_attack = 0.10
+[P616] instant = yes
+[P617] }
+[P618] }
+[P619] # ---- 模块设计花费 + 防线营级修正 ----
+[P620] modifier = {
+[P621] army_infantry_defence_factor = 0.10
+[P622] army_artillery_attack_factor = 0.10
+[P623] army_artillery_defence_factor = 0.10
+[P624] modifier_module_tank_riveted_armor_design_cost_factor = -1
+[P625] modifier_module_tank_cast_armor_design_cost_factor = -1
+[P626] modifier_module_tank_welded_armor_design_cost_factor = -1
+[P627] modifier_module_tank_diesel_engine_design_cost_factor = 0.5
+[P628] modifier_module_tank_petrol_electric_engine_design_cost_factor = 0.5
+[P629] modifier_module_tank_gas_turbine_engine_design_cost_factor = 0.5
+[P630] }
+[P631] }
+[P632] 
+[P633] 盾牌侧的镜像逻辑：装甲三件套设计免费，引擎三件套加价一半。equipment_bonus 给现代底盘写下的 entrenchment = 2，是「推土铲先例」的直接应用——原版推土铲模块以 entrenchment = 1 搭配 build_cost_ic = 1，证明这个属性在坦克属性池中真实有效。
+[P634] 衍生车体是防守端的独特红利。自行防空炮、自行火炮、坦克歼击车在 1.17 里都有独立装备 id，营需求直接指向它们。上例的键写的是衍生底盘名——equipment_bonus 的键优先按 archetype 匹配，以具体装备名作键时需要实装确认引擎按 id 而非 archetype 解析（原版德国精神里有以非 archetype 名作键的先例）；若不生效，回退方案是营级修正 modifier_army_sub_unit_light_sp_anti_air_brigade_defence_factor 一族，营 id 已全部核验（light / medium / heavy / super_heavy / modern × sp_artillery / tank_destroyer / sp_anti_air 共十五个营）。步兵与火炮两条防线修正（army_infantry_defence_factor、army_artillery_attack / defence_factor）则是纯类别修正，语法零风险。
+[P635] 关于「轻坦造价必须超过 15」这个需求：现在已经不是「超过 15」的问题了。盾牌侧给轻坦写的是 build_cost_ic = 1000000，也就是 +100000000%，一辆 5 IC 的轻坦会变成五百万 IC——这个数字的唯一作用是让它在生产面板上不可选。如果哪天想退回「贵但仍可造」的柔性版本，把这一行改回 2.00 即可，其余一字不动。
+[P636] 
+[P637] 4.4　中间的过渡档位
+[P638] 强势档与温和档的效果按极端档的比例缩放，具体数值见附录。这里要强调的是过渡档位的存在意义：它们是给玩家「试错」的空间。
+[P639] PVP 中最怕的不是强弱，而是不可逆。如果每次推条都必须一步到位，玩家会在开局就把所有资源押在一条路线上，中局再无变化。有了过渡档位，玩家可以先推到 -0.3 试探，发现对手走重装就再推到 -0.85，整个对局因此有了博弈的层次。
+[P640] 
+[P641] 4.5　全局补丁：副炮塔削废
+[P642] 这是全文唯一一处跳出葡萄牙、作用于所有国家的规则改动。动机很直接：坦克设计器里的副炮塔是一个性价比漏洞。以小加农炮副炮塔为例，3 点造价换来 5 软攻、3 硬攻、2 突破，只扣 0.1 可靠度；而同一个槽位的竞争对手——无线电、湿弹药架、装甲裙——给的是防御、可靠度、通信这类「看不见的属性」。于是在 PVP 里「中坦双副炮塔」成了无脑解，特殊槽的真实取舍被架空。削废副炮塔，就是把这个取舍还回去；它和本方案「选择必有代价」的哲学是同一件事。
+[P643] 
+[P644] 先说核验到的现状（1.17.3 本地文件）：
+[P645] 
+[P646] 副炮塔不是独立槽位。轻、中、重三个基础底盘的 special_type_slot 同时允许 tank_special_module、tank_radio_module、tank_secondary_turret 三类模块，副炮塔是在和无线电、特殊模块抢位置。
+[P647] 数量上限各不相同：轻坦最多 1 个（module_count_limit 的 count < 2）、中坦最多 2 个（count < 3，原版注释「two secondary turrets only」）、重坦没有针对副炮塔的数量限制，只受 4 个特殊槽约束。
+[P648] 现代底盘、超重底盘、全部衍生底盘（自行防空炮、自行火炮、坦克歼击车）都没有副炮塔槽——这条补丁对它们零影响。
+[P649] 有效模块只有两个：重机枪副炮塔（造价 1.5、软攻 4）与小加农炮副炮塔（造价 3、软攻 5、硬攻 3、突破 2、可靠度 −0.1）。第三个「近距支援炮副炮塔」有美术和文案，但 artillery.txt 里留着原版注释「no module definition」，实际不生效。
+[P650] 
+[P651] 做法参照「天兆之国」（【OMEGA】Celestialreich，创意工坊 ID 3715949141，本地副本版本 0.02.1）。它对副炮塔的处理不是清零，而是「给足火力、收足代价」：两个模块的火力不降反升，但各自挂上可靠度与硬度惩罚，再用 multiply_stats 让整个设计的突破、最大速度、造价一起变差。这比归零更合适——归零的模块玩家一眼就不会选，设计器等于少了一个选项；带重惩罚的模块是一个明码标价的陷阱，选不选都是玩家的判断。你要的「更极端」，就是在它的数值上把惩罚整体再加一档。
+[P652] 
+[P653] 重机枪副炮塔（三版数值对照）
+[P654] 
+[P655] 
+[P656] 小加农炮副炮塔（三版数值对照）
+[P657] 
+[P658] 
+[P659] 落到文件里是这样。「×」一栏来自 multiply_stats，作用于整车合计值；两个模块的火力与天兆之国持平，惩罚项约为它的两倍：
+[P660] 
+[P661] # common/units/equipment/modules/00_tank_modules.txt（mod 内整文件覆盖，只改这两段）
+[P662] secondary_turret_hmg = {
+[P663] abbreviation = "thmg"
+[P664] category = tank_secondary_turret
+[P665] sfx = sfx_ui_sd_module_turret
+[P666] add_stats = {
+[P667] build_cost_ic = 2# 原 1.5
+[P668] soft_attack = 5# 原 4；与天兆之国持平
+[P669] reliability = -0.20# 天兆之国 -0.10
+[P670] hardness = -0.20# 天兆之国 -0.10
+[P671] }
+[P672] xp_cost = 1
+[P673] multiply_stats = {
+[P674] breakthrough = -0.20# 天兆之国 -0.10
+[P675] maximum_speed = -0.25# 天兆之国 -0.15
+[P676] build_cost_ic = 0.25# 天兆之国 0.10
+[P677] }
+[P678] }
+[P679] 
+[P680] secondary_turret_small_cannon = {
+[P681] abbreviation = "tsc"
+[P682] category = tank_secondary_turret
+[P683] sfx = sfx_ui_sd_module_turret
+[P684] add_stats = {
+[P685] build_cost_ic = 4# 原 3
+[P686] soft_attack = 8# 原 5；与天兆之国持平
+[P687] hard_attack = 4# 原 3；与天兆之国持平
+[P688] reliability = -0.35# 天兆之国 -0.20
+[P689] hardness = -0.40# 天兆之国 -0.20
+[P690] }
+[P691] xp_cost = 1
+[P692] multiply_stats = {
+[P693] breakthrough = -0.40# 天兆之国 -0.20
+[P694] maximum_speed = -0.40# 天兆之国 -0.25
+[P695] build_cost_ic = 0.35# 天兆之国 0.15
+[P696] }
+[P697] build_cost_resources = {
+[P698] steel = 2# 天兆之国 1
+[P699] }
+[P700] }
+[P701] 
+[P702] 三个接口点在原版 1.17.3 里都有先例：add_stats 里写 hardness（焊接装甲 −0.3），multiply_stats 里写 hardness 与 maximum_speed（轮式悬挂 −0.4、引擎族的速度乘数），模块自带 build_cost_resources（多个炮塔模块）。
+[P703] 数值为什么比天兆之国更狠。它的本意是让副炮塔变成「有代价的可选项」，本方案的目的是让它在 PVP 里彻底出局，所以把惩罚项整体再加一档。以中坦装两个小加农炮为例：硬度从底盘的 0.85 扣到 0.05，可靠度合计再扣 0.7（中坦底盘基础可靠度只有 0.5，直接见底），整车的突破、最大速度、造价再按乘数叠加——无论引擎是逐件连乘还是先加后乘（见附录 D 的实测项），结果都是一辆又慢又贵又不可靠、还丢掉装甲营硬度的坦克。这不是「次优解」，是一个会让营直接失去装甲属性的废件。
+[P704] 
+[P705] 覆盖方式有三种，力度递增：
+[P706] 
+[P707] 主方案——整文件覆盖：把原版 00_tank_modules.txt 复制进 mod，只改上面两段。确定性最高，但要注意加载顺序：本 mod 排在 RT56 之后，整文件覆盖会把 RT56 对坦克模块的改动一并冲掉，需要在 RT56 当前版本的基础上合并。天兆之国覆盖的也是这个文件——两者同时启用时只有靠后加载的那份生效；若想保留它的其余改动（火箭炮塔等），改用下面的同 id 覆盖方案并排在其后。
+[P708] 回退方案——同 id 覆盖：独立文件只写这两个模块，靠数据库「后加载覆盖」生效。文件小、冲突面小，但覆盖顺序需要实测，error.log 里会出现 duplicate 提示。
+[P709] 更狠的选项——连槽位一起删：覆盖 tank_chassis.txt，把三处 allowed_module_categories 里的 tank_secondary_turret 去掉，设计器里副炮塔直接消失。代价是已有设计变体与 AI 模板里预设的副炮塔会变成空槽或回退，影响面大，不作为首选。
+[P710] 
+[P711] 必须一并说清的连带影响有两条。
+[P712] 第一，AI 设计模板预设了副炮塔。common/ai_equipment/ 下有 9 个文件（GER_tank、ENG_tank、generic_tank 等）把副炮塔直接写进了设计，比如 generic_tank 的重坦模板是 special_type_slot_2 与 _3 各一个重机枪副炮塔。惩罚加重后 AI 仍会按模板装上副炮塔，造出「花大钱买减速」的坦克——相当于所有 AI 国家被隐性削弱。这是对所有人类玩家一视同仁的红利，建议先接受；如果实测发现 AI 装甲性价比掉得太多，再只改 generic_tank.txt 一个文件，把副炮塔换成无线电。
+[P713] 第二，二阶平衡效应。现代底盘本来就没有副炮塔槽，这条补丁只打轻、中、重底盘——老底盘失去「廉价堆软攻」的补偿手段，相对现代底盘进一步落后；叠加本方案「现代底盘模块免费」的分侧设计，科技领先者的陆军优势会被放大。如果你觉得这个效应过强，把两个模块的惩罚项整体退回天兆之国原版数值（本方案的一半）即可，照着上表抄一遍的事。
+[P714] 
+[P715] 与葡萄牙线的关系：这是全局规则，对所有国家（含 AI）一视同仁，不构成葡萄牙的专属优势。它唯一的交集在第四章的分侧设计——长矛侧速度模块免费、盾牌侧装甲模块免费，腾出来的特殊槽本来就在无线电与特殊模块之间取舍，副炮塔退出后，这个取舍更干净。
+[P716] 它和第四章的分侧设计正好咬合：最大速度是长矛侧花钱买的属性，−25% / −40% 的整车减速直接打在长矛侧最贵的数字上；硬度是盾牌侧坦度的底座，−0.2 / −0.4 的硬度扣减让盾牌侧的坦克营打起来更像步兵营。两侧都没有理由再碰它。
+[P717] 
+[P718] 4.6　倍率封锁：×2.2 是临界，写死才是禁止
+[P719] 引擎没有给陆空军「造价上限」，但给了乘法。×2.2 不是「贵一点」，而是把一个 5 IC 的轻坦营变成 11 IC——与一辆 1936 年的中坦几乎同价，而它的软攻只有中坦的六成。玩家不会去算一个被明令禁止的选项，但一定会算一个不划算的选项；倍率封锁的全部意义，就是把「不划算」写得足够刺眼。
+[P720] 先把机制说清楚：build_cost_ic 是装备级修正，挂在国民精神或国策的 equipment_bonus 里，作用对象是「每生产一件该 archetype 装备所需的工业产能」。它不是加在最终造价上的固定值，而是与其它来源连乘——这一点决定了倍率的标定方式，也决定了它为什么会失手（见本节末尾的三个误区）。
+[P721] 倍率只有三个量级，与 3.7.2 的七档一一对应：偏一 ×1.6，偏二 ×2.2，端点直接写死。表里写的是「叠加后的最终价」，不是修正值——因为 build_cost_ic 是连乘的，×2.2 与国策、设计商、经济法案叠在一起，很容易冲到 ×3.5。
+[P722] 
+[P723] 表：倍率封锁的三个量级。偏一与偏二分别对应七档里的两格，端点写死。
+[P724] 注意「端点」这一行：它不是梯度的下一格，而是梯度的终止符。前三格（×1.6、×2.2、禁止）构成一条完整的曲线，端点只是把这条曲线的终点画实。
+[P725] 临界点可以算出来。以 1936 年的通用设计为基准：轻坦 5 IC、软攻 12；中坦 12 IC、软攻 18、附带装甲。×1.6 时轻坦 8 IC，仍是便宜货；×2.2 时 11 IC，与中坦只差 1 IC——这就是「可少量出」的分界线：你花的钱已经等于一辆中坦，只是换来的是速度而不是装甲。再往上就不该用倍率了，该用写死。
+[P726] 
+[P727] 表：临界点。×2.2 让轻坦与中坦几乎同价，这就是「可少量出」的分界线；再往上就只能写死。
+[P728] 一条硬约束：倍率封锁只管「整车的贵」，不管「配置的偏」。前者决定这条线造不造得起，后者决定造出来往哪个方向偏——两层缺一，都会退化成单一滑块。这也是 2.3.1 把「按模块定价」保留下来的原因：倍率负责封锁，模块负责引导。
+[P729] 还有一层容易被忽略的叠加：经济法案、设计商、工业国策都在往同一个乘数上叠。总动员给产出、设计商给折扣、国策给专项减价，三者合起来很容易把 ×2.2 打回 ×1.4。所以偏二档在设计时要留出约 40% 的余量——你写的 ×2.2，在满配国家手里可能只剩 ×1.4，而 ×1.4 恰好是「便宜到不用想」的区间。
+[P730] 实装时有三个反复出现的误区，值得单独列出来：
+[P731] 把倍率写进 BOP 的 range。range 只接受国家级通用修正，equipment_bonus 必须封装进精神、再用 on_activate 挂载（3.4 已经解释过原因）；写错位置的结果是「代码不报错、数值不生效」。
+[P732] 漏写 instant = yes。读档之后修正会丢，玩家看到的价格和实际扣的 IC 对不上；这是附录 D 的第一条检查项。
+[P733] 用倍率替代模块定价。倍率只会让整条产线变贵，玩家仍会把轻坦堆到极限配置；模块定价才是让「配置」也付出代价的那一层。两者是分工，不是替代。
+[P734] 最后是它对两类对手的不同效果：人类玩家会在设计器里算性价比，倍率对他是「选择引导」；AI 不会算，它只会因为买不起而降低产量，倍率对它是「产能抽税」。所以同一套数值在 PVE 与 PVP 里的表现并不一样——这也是 10.6 要单独列一张对照表的原因。指望价格让 AI 换路是无效的，换路要靠 9.5 的 ai_equipment 分层用 factor = 0 补上。
+[P735] 
+[P736] 先把数字的出处交代清楚。这一节的每个值都能在原版文件里找到，不是估值；实装后如果版本更新，照这张表重新对一遍即可。
+[P737] 
+[P738] 表：4.6 全部数字的出处。底盘取同年代的中位型号，整车按五槽常规配置估算。
+[P739] 于是「两端写死、中间中性」就成了整章的骨架：轻坦与重坦是哑铃的两端，各由一侧独占；中坦与现代坦是中间的握杆，两侧同价。长矛侧给重坦写死（+100000000%）、把轻坦压到 −30%；盾牌侧反过来；中坦与现代坦在两侧都不加一分钱，只保留属性与模块设计费的差异。
+[P740] 为什么中间必须中性：它是「不管走哪条路都能用」的底盘。一旦中间也加价，极端档的玩家就没有任何可造的装甲，平衡轴会变成「左右都不能玩」的死锁——这正是 1.2 要避免的那种单行道，只不过这次是两边同时单行。中间留白，两端写死，玩家才是在「选一种装甲哲学」，而不是「选一种还能不能造坦克」。
+[P741] ×2.2 与写死的区别值得单独说：×2.2 是经济封锁，富国仍能咬牙造几辆；写死是数学封锁，五百万 IC 没有任何生产计划能容纳。两者都是 modifier、都随档位挂摘，所以「写死」仍然是可逆的——它不是 can_be_produced，而是把价格推到没有意义的量级。这也让它比 can_be_produced 更适合 PVP：对手看得见价格，也看得见你为了维持这条线放弃了什么。
+[P742] 
+[P743] 第五章　海军：阵位分流与 VNR 接入
+[P744] 5.1　阵位与舰种的对应关系
+[P745] 本章的设计基座是 Vanilla Navy Rework（下称 VNR，v3.5 Operation Torch）：保留阵位分流的全部设计思路，把实现接口整体迁移到 VNR 体系上。VNR 没有推翻原版的舰体框架——五大舰体 archetype（ship_hull_light / cruiser / heavy / carrier / submarine）原样保留，本方案已有的全部 hull 级 equipment_bonus 写法不用改一个字；它做的是在舰体之下加了两层新结构。
+[P746] 第一层是舰种标识：每个舰体 archetype 标注 type（screen_ship / capital_ship / carrier / submarine），其中驱逐舰与巡洋舰两个 archetype 另挂 alias（destroyer、light_cruiser）；装备加成（equipment_bonus）可以直接拿这些标识和子单位名当键——原版英国、苏联的精神里就有 screen_ship、capital_ship、carrier、submarine 四键并列的写法。精度由此从「舰体级」细化到「舰种级」。第二层是角色模块：以驱逐舰为例，dd（标准）、dl（领舰，强度与航程换可见性与造价）、de（护航舰，减配降价）、ff（远洋护卫，极端减配）四种角色直接改写造价与属性曲线，并引入 patrol_coordination 等新属性。第三层是模块分类学：395 个模块、127 个类别，装甲从单一数值变成「装甲方案」模块（all_or_nothing / incremental / mixed 等，由单独科技解锁）。
+[P747] 
+[P748] 
+[P749] VNR 附带大量扩展舰体：vnr_ship_hull_cruiser_1 到 _6（含防空、导弹巡洋舰）、vnr_ship_hull_heavy_1 与 _5、前无畏舰、超级重巡、护航航母、商船航母、超级航母，以及民船体、修理船、支援船等辅助舰种。它们全部挂靠在同一组 archetype 之下，因此本方案的 hull 级修正对扩展舰体自动生效，不需要为它们单独写任何一行。
+[P750] 轻巡与重巡共用 ship_hull_cruiser 的老问题，在 VNR 里有了一个干净的解法：重巡不再是「一种造法」，而是 ship_hull_cruiser_role_ca 这个显式的角色模块——舰种被模块化了：角色模块用 add_equipment_type = capital_ship 把重巡改判为主力舰，子单位也落到 heavy_cruiser。于是「只加强轻巡」第一次有了干净的写法——equipment_bonus 里直接用 light_cruiser 子单位当键（见 5.3），不再连累重巡。原方案用 production_cost_max_ship_hull_cruiser 当「阵位闸门」的绕行手段降级为后备手段，本章的分流以舰体级修正为主体、以舰种与角色层为辅助。
+[P751] 还有一个顺手的收获：VNR 的每个舰体都自带 can_be_produced = { NOT = { has_country_flag = cannot_produce_ships } } 的预留开关。本方案坚持「剪刀差优先、不硬性禁止」，但在需要房规级绝对封锁的对局里，这个官方预留的国旗开关就是现成的闸门，不用再改任何装备文件。
+[P752] 
+[P753] 5.2　接入前提与加载顺序
+[P754] VNR 不是无依赖的轻量 mod，以下前提必须在实装前逐条确认，任何一条不满足，本章代码都不成立。
+[P755] 游戏版本：VNR v3.5 的 supported_version 为 1.19.*，1.17 无法完整加载，需要先把游戏本体与 Man the Guns 等 DLC 升级到位。
+[P756] 前置 mod：The Road to 56 与 Last Stand，这是 VNR 描述符里声明的硬依赖。加载顺序必须为 RT56 → Last Stand → VNR → 本国家 mod。
+[P757] 剧本与规则：VNR 要求 1936 剧本开局，1939 剧本不可用。
+[P758] 兼容边界：VNR 兼容国策、事件、决议类 mod，不兼容科技类与架空历史 mod。本国家 mod 只新增 BOP、国策、精神与决议，不触碰科技树，正好落在它的安全区内。
+[P759] VNR 对海战机制的修改集中在 defines（VNR_naval_defines.lua）与战斗修正组（z_vnr_combat_modifiers.txt）两个文件里。与本方案直接相关的有四条：命中判定改为轻炮、重炮、鱼雷三套独立的命中率与 hit profile，基础命中率从 10% 降到 8%；阵位（positioning）的基础值从 100% 降到 70%，另吃「双方探测差」加成，探测高的一方最多换来 +0.3；舰队超过 41 艘后开始吃数量比阵位惩罚（每比对方多 100% 数量扣 0.4，上限 2.0），阵位归零时伤害 −90%、防空 −60%、屏护效率 −125%；开战后的前 20 小时只有航母、主力舰与潜艇能够出手，屏卫舰要等到全员进场窗口。
+[P760] 四条之中，有三条被本章的设计直接接住。第一是命中率：8% 的基础值再乘「目标受击轮廓 ÷ 武器命中轮廓」的平方之后，轻炮对驱逐舰的基础命中只有 1% 到 2%，重炮不到 1%——这既是 5.3「必中」设计的起点，也是它必须用极大修正值的原因。第二是阵位：positioning 本身是一个可写的修正项（原版海军精神「高效通信」给 0.15，VNR 的学说给 0.05 到 0.1，舰海地形给 −0.05 到 −0.15），这是 5.3「阵位钉死 100%」的接口。第三是探测差换阵位：它对长矛侧已经不再必要（阵位是钉死的），真正的受益方变成了盾牌侧——舰队小、不吃数量惩罚，基础 70% 加上探测优势正好补满，精锐侦察机与雷达因此成为盾牌侧的刚需（见 6.4）。
+[P761] 
+[P762] 左侧的海军封锁走造价上限，不走倍率：战列舰、战巡与航母共用 heavy / carrier 两个 hull，把 production_cost_max 压到 50，等于这两类舰体从生产面板上消失——任何真实设计的造价都在 2000 IC 以上，50 这个上限不是「贵」，是「不存在」。
+[P763] 重巡是唯一说不干净的地方：它在 VNR 里与轻巡共用 cruiser hull，hull 级上限会把轻巡一起封掉，所以这一侧对 cruiser 不设任何上限。若要把重巡单独挡在门外，只能给「重巡角色模块」覆盖一条 build_cost_ic，让带该模块的设计直接越过门槛——这条要实测，列在附录 D。换来的代价是左侧可以造轻巡，这恰好也是它的战术需要：屏卫线不能只有驱逐舰。
+[P764] 
+[P765] 5.3　左侧：前排压倒
+[P766] 长矛侧的海军逻辑是「以快取胜，发发见血」。这一侧拿不到战列舰与航母（造价写死，等于没有），全部筹码押在前排：驱逐舰与轻巡获得屏护、雷击与探测加成；在此之上再叠三件结构性武器——轻炮与重炮必中、穿深翻倍、轻巡装甲提到合理值；最后把阵位钉死在 100%，让这一侧的「量」不再受 VNR 数量惩罚的约束。
+[P767] 
+[P768] # 长矛侧海军部分（接在 POR_spear_extreme_idea 内）
+[P769] 
+[P770] # 前排：屏护与雷击强化
+[P771] equipment_bonus = {
+[P772] ship_hull_light = {
+[P773] build_cost_ic = -0.30
+[P774] naval_speed = 0.15
+[P775] torpedo_attack = 0.20
+[P776] sub_detection = 0.25
+[P777] instant = yes
+[P778] }
+[P779] ship_hull_cruiser = {
+[P780] naval_speed = 0.10
+[P781] torpedo_attack = 0.15
+[P782] instant = yes
+[P783] }
+[P784] 
+[P785] # 中排主力舰：造价写死（战列巡洋舰、战列舰）
+[P786] ship_hull_heavy = {
+[P787] naval_speed = -0.10
+[P788] instant = yes
+[P789] }
+[P790] # 后排航母：造价写死
+[P791] ship_hull_carrier = {
+[P792] carrier_size = -0.15
+[P793] instant = yes
+[P794] }
+[P795] 
+[P796] # ---- 穿深翻倍：按弹种、按舰种类型写 ----
+[P797] # screen_ship = 驱逐舰、轻巡；capital_ship = 重巡、战巡、战列舰
+[P798] screen_ship = {
+[P799] lg_armor_piercing = 1.0
+[P800] instant = yes
+[P801] }
+[P802] capital_ship = {
+[P803] lg_armor_piercing = 1.0
+[P804] hg_armor_piercing = 1.0
+[P805] instant = yes
+[P806] }
+[P807] 
+[P808] # ---- 轻巡装甲：子单位作键，只打轻巡 ----
+[P809] light_cruiser = {
+[P810] armor_value = 1.0
+[P811] instant = yes
+[P812] }
+[P813] }
+[P814] 
+[P815] # 造价硬上限：配合伦敦海军条约机制
+[P816] modifier = {
+[P817] production_cost_max_ship_hull_heavy = 50
+[P818] production_cost_max_ship_hull_carrier = 50
+[P819] screening_efficiency = 0.25
+[P820] naval_detection = 0.20
+[P821] 
+[P822] # ---- VNR 抓手：命中率与巡逻协同 ----
+[P823] naval_hit_chance = 0.10
+[P824] naval_light_gun_hit_chance_factor = 150
+[P825] naval_heavy_gun_hit_chance_factor = 250
+[P826] naval_torpedo_hit_chance_factor = 0.15
+[P827] sortie_efficiency = 0.15
+[P828] 
+[P829] # ---- 阵位钉死 100% ----
+[P830] positioning = 3.5
+[P831] }
+[P832] 
+[P833] production_cost_max_ship_hull_heavy 与 _carrier 是原版真实存在的修正项，语义是「造价超过这个数值的设计不能投产」。把它压到 50，意味着任何真实设计的战列舰、战巡与航母都无法投产——最便宜的 heavy hull 也要 2000 IC 以上，50 不是「贵」，是「不存在」。这比加一个天文数字的倍率更干净：不用写 1000000，也不会被经济法案、设计商的减价修正意外抵消。VNR 沿用原版修正体系，这两条在 VNR 环境下原样有效。v0.10.2 实装口径：只保留 production_cost_max_ship_hull_heavy = 50（POR_band_L3），_carrier 上限已删除，左端点不再封航母；这与 3.6.1 的「端点减负」是同一轮改动，代码见 common/ideas/PRISM_band_ideas.txt。
+[P834] 
+[P835] 第一件：轻炮与重炮必中。接口是 naval_light_gun_hit_chance_factor 与 naval_heavy_gun_hit_chance_factor 两条国家级修正（VNR 的夜间修正组就在用它们），但数值不能凭感觉填。命中率的算法是：基础命中 ×（1 + 修正合计）× min（（目标受击轮廓 ÷ 武器命中轮廓）的平方, 1）——受击轮廓越小的船越难打。下表按 VNR 的 defines 与社区 wiki 记录的公式估算：受击轮廓 = 可见度 × 100 ÷（航速 × 0.6 + 20）× 子单位系数，轻炮的命中轮廓是 55、重炮是 72。
+[P836] 
+[P837] 表：长矛侧命中率的量级推算。可见度与航速取 VNR 舰体与引擎的典型组合（部分沿用原版量级），实机以战斗界面为准。
+[P838] 所以 150 与 250 不是夸张，是反推出来的下限：要让受击轮廓 17 的驱逐舰也必中，轻炮需要 1 ÷（8% × 0.091）≈ 137 倍，重炮需要 1 ÷（8% × 0.053）≈ 236 倍，取整留出余量就是 150 与 250。界面提示会显示「轻炮命中 +15000%」这样的数字，观感奇怪但含义明确：这一侧的炮弹不落空。三点必须说在前面：其一，鱼雷不在其中——鱼雷的命中轮廓是 110，同样的算法下对军舰的基础命中更低，给不给它同等待遇见 5.5；其二，必中只解决「打不打得到」，「打不打穿」是下一件事；其三，引擎是否在「基础 × 修正」这一环节先封顶再乘轮廓比，脚本层面无法确认，列入附录 D 的实测项——若封顶，国家修正无法突破，只能改 defines（全局生效，需 VNR 作者同意）。
+[P839] 
+[P840] 第二件：轻重炮穿深翻倍。1.17 起舰炮穿深按弹种拆成 lg_armor_piercing（轻炮）与 hg_armor_piercing（重炮）两个装备属性。VNR 的火炮模块在 add_average_stats 里分别给值：驱逐舰轻炮 1 到 7，轻巡主炮 8 到 14，重巡主炮 10 到 32，战列舰主炮 30 到 52。写法上按舰种类型作键——screen_ship 一条管驱逐舰与轻巡的轻炮，capital_ship 一条管重巡、战巡、战列舰的两种炮，各给 1.0（即 +100%）。原版先例是护航航母学说的 lg_armor_piercing = 0.15 与英国军工组织的 hg_armor_piercing = 0.05。
+[P841] 收益要放进 VNR 的多档穿甲里看：穿深与装甲的比值决定伤害档，比值不低于 2.0 是双倍伤害、不低于 1.0 是原伤、不低于 0.7 约为五成（45%）、不低于 0.5 只剩 5%。穿深翻倍等于把伤害档整体上抬——轻巡主炮（穿深 12）打重巡装甲 15，原来是 0.8 倍档（60% 伤害），翻倍后是 1.6 倍档（原伤），抬一档；打战列舰装甲 30，原来落在 0.4 倍档（2%），翻倍后升到 0.8 倍档（60%），抬四档。对盾牌侧堆甲的主力舰，这是长矛侧唯一咬得动的牙齿。
+[P842] 
+[P843] 第三件：轻巡装甲提到合理值。VNR 的巡洋舰装甲模块只给 8、10、12、14 四档，而同期对手的穿深动辄 30 以上——按上面的伤害档，8 到 14 点装甲在重巡与战列舰主炮面前全部落在双倍伤害档，等于没穿。把轻巡的 armor_value 乘以 2（+100%），装甲变成 16、20、24、28，与同期重巡装甲（10、15、20、25）持平或略高：1936 与 1940 年的战列舰主炮（穿深 30 到 41）从双倍伤害档退回原伤档，驱逐舰的轻炮被压到 5% 以下，轻巡主炮多在两三成。这就是「合理值」的含义——不是让轻巡变成战列舰，而是让它不再被一发入魂。
+[P844] 只打轻巡的写法是用子单位名作键：light_cruiser = { armor_value = 1.0 }。子单位作键在原版里有直接先例（苏联精神的 destroyer 键、中国精神的 submarine 键），但 light_cruiser 这个键本身没有原版用例，列入附录 D 实测；若不生效，退回 ship_hull_cruiser（连带重巡一起加厚，可接受但不精确）。想更硬就把 1.0 改成 1.5（装甲 20、25、30、35），1944 年的战列舰主炮（穿深 45）也只是原伤档。
+[P845] 
+[P846] 第四件：阵位钉死 100%。VNR 的阵位是同尺度的加减法：基础 70%，探测优势最多 +30%，然后逐项扣——舰队超过 41 艘后，每比对方多 100% 的数量扣 40%（最多扣 200%）；对方航母兵力占优时最多再扣 15%；中途加入战斗的舰船每艘扣 1%（最多扣 100%，每小时衰减 2%）。阵位归零的代价是伤害 −90%、防空 −60%、屏护效率 −125%。positioning 本身是可写的修正项，所以可以把这条减法一次性补满：最坏情况下要把 200% + 15% + 100% 的扣减，连同基础值与 100% 之间的 30% 差额一起填平，0.3 + 2.0 + 0.15 + 1.0 = 3.45，取 3.5。
+[P847] 这就是你要的「无论数量多少，阵位都是 100%」。它的意义在于回答一个结构性问题：长矛侧没有航母，而 VNR 的航母被明显加强过（舰载机对海伤害系数从 5 提到 15，至少 120 架舰载机不受堆叠惩罚），开战后的前 20 小时又只有航母、主力舰与潜艇能出手——如果前排编队还要因为数量多而散阵，这一侧在决战里毫无胜算。把阵位钉死，等于用「无限量」换「没有后排」：长矛侧可以放心把舰队堆过 41 艘，VNR 的数量惩罚这条天花板对它不再存在。build_cost_ic -0.25 的降价也因此有了第二个用途——不只把每一艘都造成合格的屏卫，也真的能把船海填满海图。
+[P848] 三个连带后果要说在前面。其一，探测差换阵位对长矛侧不再有意义（它已经满了），情报体系的海战出口转到先手发现与 5.5 的潜艇上；真正吃这条红利的是盾牌侧（见 6.4）。其二，潜艇的暴露判定里含一个随阵位变化的倍率（阵位满时 100%，归零时 300%，define 为 SUBMARINE_REVEAL_ON_MINIMUM_POSITIONING = 2），阵位满的舰队里潜艇更难被翻出来——这是 5.5 长矛侧潜艇「换战损」能力的一半来源。其三，「positioning 修正按同尺度相加」是我依据原版与 VNR 用法做出的判断（学说、舰海地形、将领技能都在同一尺度上给 ±0.05 到 0.3）；若实测发现它是乘在惩罚后的结果上，这个写法会失效，回退方案见附录 D。
+[P849] 
+[P850] 右侧的海军封锁只用一条上限：ship_hull_light 压到 50，轻舰体从生产面板上消失；重舰与航母反而拿到 −25% 与 −30% 的降价。巡洋不设限也不降价——它是这条轴的中间物，谁都能造，谁都不便宜。
+[P851] 
+[P852] 5.4　右侧：后排压倒
+[P853] 盾牌侧的海军逻辑反过来：以质取胜，用少数主力舰形成不可突破的防线，同时把前排的造价写死，让「大量生产」这件事从生产面板上消失。封掉前排不是没有代价的——没有驱逐舰就没有反潜与屏卫，舰队会被潜艇和鱼雷机咬。所以这条线给两条补偿：navy_fuel_consumption_factor = −0.20，少而精的舰队本来就该省油；screening_without_screens = 0.30，让主力舰在没有屏卫时自带三成屏卫值。前者是运营层的补偿，后者是战术层的补偿，两条合起来才够抵消「没有前排」的损失。
+[P854] 
+[P855] # 盾牌侧海军部分（接在 POR_shield_extreme_idea 内）
+[P856] 
+[P857] # 前排：造价写死，数值削弱
+[P858] equipment_bonus = {
+[P859] ship_hull_light = {
+[P860] torpedo_attack = -0.25
+[P861] sub_detection = -0.10
+[P862] instant = yes
+[P863] }
+[P864] ship_hull_cruiser = {
+[P865] torpedo_attack = -0.15
+[P866] instant = yes
+[P867] }
+[P868] 
+[P869] # 中排主力舰：装甲与耐久全面提升（战列巡洋舰、战列舰）
+[P870] ship_hull_heavy = {
+[P871] build_cost_ic = -0.25
+[P872] armor_value = 0.25
+[P873] max_strength = 0.15
+[P874] naval_speed = 0.10
+[P875] instant = yes
+[P876] }
+[P877] # 后排航母：装甲、耐久、搭载量全面提升
+[P878] ship_hull_carrier = {
+[P879] build_cost_ic = -0.30
+[P880] armor_value = 0.20
+[P881] max_strength = 0.20
+[P882] carrier_size = 0.25
+[P883] instant = yes
+[P884] }
+[P885] }
+[P886] 
+[P887] modifier = {
+[P888] production_cost_max_ship_hull_light = 50
+[P889] screening_efficiency = -0.15
+[P890] naval_coordination = 0.15
+[P891] screening_without_screens = 0.30
+[P892] navy_fuel_consumption_factor = -0.20
+[P893] 
+[P894] # ---- VNR 抓手：重炮命中、舰队防空与打捞 ----
+[P895] naval_heavy_gun_hit_chance_factor = 0.15
+[P896] navy_anti_air_attack_factor = 0.15
+[P897] naval_ship_recovery_chance = 0.10
+[P898] naval_retreat_chance = 0.10
+[P899] }
+[P900] 
+[P901] screening_without_screens 是盾牌侧的设计灵魂。这个修正的作用是「在没有屏护舰的情况下依然保留部分屏护效率」，直接对应「我不需要大量驱逐舰也能打」的战术定位。配合压低的前排造价上限，盾牌侧玩家会被自然引导去构建一支以主力舰为核心、几乎没有屏护的舰队。与之配套，盾牌侧的 ship_hull_light 也已经压到上限 50——它不需要屏卫海，需要的是「没有屏卫也能打」的那条修正。
+[P902] VNR 的机制改动进一步放大了盾牌侧的三个优势。其一，开战后的前 20 小时只有航母、主力舰与潜艇能够出手，盾牌侧的核心资产从第一小时就在打，而长矛侧的屏卫海要等全员进场窗口。其二，VNR 把穿甲改成了多档伤害阈值：穿深与装甲的比值决定对方落入哪一档伤害系数，装甲厚度的边际收益不再是「挡住 / 挡不住」的二元判定——armor_value +0.25 在多档制下能把对手压进更低的伤害档，堆甲的价值比原版更高。其三，暴击伤害倍率从 5 提到 8 且必定损伤部件，可靠度的重要性陡增，盾牌侧精神里的 reliability 加成从「锦上添花」变成了「生存刚需」。其四，长矛侧把阵位钉死在 100% 之后，盾牌侧原本「舰队小、不吃数量惩罚」的阵位优势被抹平——这是有意为之：盾牌侧的答案从来不是阵位，而是装甲、先手的 20 小时与打捞。
+[P903] 顺带一提，这个组合在 PVP 中有明确的反制手段：鱼雷与潜艇。但潜艇不再是脱离权力平衡的「第三方」——它和水面舰艇一样随轴分流，见 5.5。
+[P904] 
+[P905] 5.5　潜艇：随轴分流
+[P906] 上一版我把潜艇做成了独立于左右轴的「第三轴」，理由是怕分流会让「潜艇国家」的玩法消失。你指出的问题成立：VNR 的潜艇在主力决战里本来就弱，再让它脱离权力平衡，等于开了一条不吃任何装备惩罚的旁门——停在中段的玩家可以绕开整套分流，用纯潜艇规避「选择必有代价」。所以改为：潜艇和陆军、水面舰艇、飞机一样，跟着左右轴走。
+[P907] 先说清 VNR 里潜艇为什么打不了主力决战，这决定了两侧该给它什么。其一，鱼雷的命中轮廓是 110，而军舰的受击轮廓普遍在 17 到 86 之间，按比值的平方折算，鱼雷对战列舰的基础命中不到 5%，对驱逐舰触底 1%；运输船的受击轮廓固定为 100，鱼雷对运输船的命中反而最高——这就是「只能打运输船」的算法根源。其二，潜艇开火即可能暴露（开火暴露系数 0.9），暴露后 8 小时内可见，躲回去要 10 小时。其三，开战 24 小时后屏卫舰进场，VNR 把「猎潜舰」的门槛定在 5 点潜探（原版 2 点），装了声呐的驱逐舰才算反潜舰。所以潜艇的正确位置是开战前 20 小时的偷袭者与航线上的袭击者，不是决战主力。
+[P908] 
+[P909] 分流原则与水面舰艇一致：长矛侧要「打得疼、跑得快、换得动」，盾牌侧要「护得住、藏得深、走得远、造得起」。
+[P910] 
+[P911] 
+[P912] 落到精神里是这样。submarine 键的原版先例见中国、苏联精神（sub_visibility、naval_range、build_cost_ic），reliability 的先例在 VNR 潜艇学说；破交协同是舰船属性，所以写进 equipment_bonus 而不是 modifier：
+[P913] 
+[P914] # 长矛侧潜艇：破交 + 换战损（接在 POR_spear_extreme_idea 内）
+[P915] equipment_bonus = {
+[P916] submarine = {
+[P917] naval_speed = 0.20
+[P918] torpedo_attack = 0.25
+[P919] max_strength = 0.15
+[P920] convoy_raiding_coordination = 0.20
+[P921] instant = yes
+[P922] }
+[P923] }
+[P924] modifier = {
+[P925] convoy_raiding_efficiency_factor = 0.50
+[P926] naval_torpedo_hit_chance_factor = 0.50
+[P927] naval_torpedo_screen_penetration_factor = 0.15
+[P928] naval_torpedo_reveal_chance_factor = -0.20
+[P929] sub_retreat_speed = 0.15
+[P930] }
+[P931] 
+[P932] # 盾牌侧潜艇：护航 + 隐蔽 + 续航（接在 POR_shield_extreme_idea 内）
+[P933] equipment_bonus = {
+[P934] submarine = {
+[P935] sub_visibility = -0.20
+[P936] naval_range = 0.30
+[P937] reliability = 0.20
+[P938] build_cost_ic = -0.20
+[P939] instant = yes
+[P940] }
+[P941] }
+[P942] modifier = {
+[P943] convoy_escort_efficiency = 0.30
+[P944] }
+[P945] 
+[P946] VNR 的潜艇学说（submarine track 共六条）与这套分流对得上。长矛侧有三条可选：狼群（wolfpacks，破交协同）、猎杀主力（capital_hunters，专给对主力舰的鱼雷词条——命中、穿屏、开火暴露、撤退速度，与上面的精神加成同向叠加）、行动自主（operation_autonomy，狼群的弱化版，多给航程与隐蔽）。盾牌侧有两条：舰队潜艇作战（submarine_fleet_operations，潜艇当远洋哨艇，航程 +15%）与近海防御（submarine_coastal_defense，省油耗、略加隐蔽，但航程 −25%，与「航程变长」方向相反，二选一时让位）。剩下的隐蔽拒止（submarine_area_denial）是双刃剑：可见度 −0.1 的代价是航程 −20%、航速 −15%、耐久 −15%、雷击伤害 −20%，它把潜艇变成纯粹的「眼睛」，哪一侧都不建议先点。
+[P947] 长矛侧的两个要求各由一组词条承担。「袭击运输船强力」靠破交效率与破交协同：前者是国家级修正（原版海军精神 +5%，VNR 给 AI 的补偿精神 +30%），后者是舰船属性（原版潜艇模块与学说都在用），叠加后对运输船的拦截率与协同攻击规模都上一个台阶。「提高速度」是 naval_speed +20%，解决追不上船团、也甩不掉护航的问题。「换战损」是一组专门对主力舰的鱼雷词条：命中 +50% 把鱼雷对战列舰的基础命中从约 4.9% 抬到约 7.3%，穿屏 +15% 让鱼雷更容易越过屏护线，开火暴露 −20% 配合撤退速度 +15% 让它打完一轮还能跑。底气来自 VNR 自己的 defines：鱼雷暴击率从 10% 提到 30%、暴击倍率 8，且开战后的前 20 小时潜艇与主力舰、航母同批出手；按鱼雷 8 小时一轮装填算，这 20 小时里每艘潜艇有 2 到 3 轮射击机会，5.3 的阵位钉死又让它们的暴露倍率停在最低档。这不足以决胜，但足以让对手的主力舰队每遭遇一次就掉一层皮——窗口一过（24 小时全员进场），潜艇仍然是被追着打的那一方，这是 VNR 的算法决定的，本方案不打算推翻它。
+[P948] 盾牌侧拿到的全是护航型词条。护航效率是国家级修正（VNR 屏卫与后勤学说的主力词条），提高护航任务的覆盖效率；可见度 −20% 让潜艇在船团旁边更难被猎潜舰翻出来；航程 +30%、可靠 +20%、造价 −20% 把它从一次性消耗品变成可以常驻远洋航线的廉价护卫。盾牌侧不给潜艇任何攻击加成——它的潜艇不负责杀人，负责让运输船活着到港。有一处需要实测：潜艇编队能否挂护航任务由引擎决定，若不能，护航效率改写给水面护航舰，潜艇只保留隐蔽、航程、可靠与降价（见附录 D）。
+[P949] 
+[P950] 情报体系对潜艇的加成两侧共用，不随左右变化：侦察、解密与情报网带来的是先手发现，先手发现决定潜艇能不能挑到「只有运输船」的战场。这样一来，潜艇不再是绕开权力平衡的后门——长矛侧的潜艇是进攻工具，盾牌侧的潜艇是防守工具，停在中段的玩家拿到的潜艇和原版一样平庸。
+[P951] 
+[P952] 5.6　学说树与权力平衡的绑定
+[P953] VNR 完全重做了海军学说：四大总学说（存在舰队 new_fleet_in_being、破交 new_convoy_raiding、基地打击 new_base_strike、近海防御 new_littoral_defense）之下，分屏卫、主力舰、航母、潜艇、后勤五条路线（track），每条路线由子学说（subdoctrine）领队，收益随 mastery 进度逐步解锁。这套结构天然可以和权力平衡对表。
+[P954] 
+[P955] 
+[P956] 绑定原则只有一条：学说层只放与权力平衡无关的通用强化，装备分流只走精神层。原因在第三章说过——BOP 的精神是随区间动态挂摘的，而 VNR 的学说 mastery 是单向进度、不能回退；如果把分流效果放进学说，玩家推一次平衡条就要重练一条学说线，「可逆但有摩擦」就变成了「不可逆」。两套系统各管各的，交叉点只留一个：学说奖励里按舰种写的属性加成（如 destroyer = { sub_detection = 0.10 }），作为装备分流的微调旋钮。
+[P957] 海军 XP 的来源不受情报体系影响，破译（decryption_power）产出的是情报而非经验——两轴之间唯一的资源争夺是工厂与研究所，这正是第一章里「机会成本」想要的形状。
+[P958] 5.7　大后期：导弹船与两侧的最后一次分岔
+[P959] 海军重置把冷战船体接了进来：导弹部件、DDG（`ship_hull_light_role_ddg`）与 CG（`ship_hull_cruiser_role_cg`）都是角色模块化的产物，和 5.1 的表是同一套结构。这意味着 1945 年之后，两侧的分岔不再是「轻舰体对重舰体」，而是「导弹对装甲、屏卫对虚空屏卫」。
+[P960] 这一节写的是七件事：导弹部件的属性重定向、右侧的虚空屏卫、武库舰与航空战列舰、两侧的装甲曲线、冷战驱逐舰决议、潜艇的潜水航母模块，以及一张必须核实的接口清单。它们共同的前提是同一个：**两侧在大后期都不能靠造得更多赢，只能靠造得更对赢。**
+[P961] 
+[P962] 5.7.1　导弹部件：重炮强化，轻炮归零
+[P963] 原版导弹模块 `ship_missile_1` 是「重炮 18 / 轻炮 12 / 穿深 42 与 28」的混合体——它同时喂两条线，结果是导弹船既能远程点名，又能在近距离当轻炮火力用，屏卫舰的价值被双重挤压。本方案把它拆成单线：重炮伤害与穿深抬上去，轻炮伤害与穿深直接归零。
+[P964] 归零的理由不是削弱，是分工。轻炮是屏卫舰的语言（近距、高频、打小船），导弹是主力舰的语言（远程、低频、打大船）。让一枚导弹同时说两种语言，等于取消了两者的边界；归零之后，导弹船遇到贴脸的驱逐舰只能靠副炮与屏卫，这恰好是右侧「没有前排」要付出的代价。
+[P965] # 覆盖 VNR 的导弹模块（add_stats 整段重写，不是追加）
+[P966] ship_missile_1 = {
+[P967]         add_stats = {
+[P968]                 build_cost_ic = 900
+[P969]                 hg_attack = 26          # 18 → 26
+[P970]                 lg_attack = 0           # 12 → 0
+[P971]                 max_strength = 25
+[P972]                 reliability = -0.10
+[P973]         }
+[P974]         add_average_stats = {
+[P975]                 hg_armor_piercing = 60  # 42 → 60
+[P976]                 lg_armor_piercing = 0   # 28 → 0
+[P977]         }
+[P978] }
+[P979] 代码：导弹模块的重定向。数值按「一发导弹 ≈ 两门重炮」标定，实装后按 TTK 复核。
+[P980] 
+[P981] 5.7.2　右侧的虚空屏卫：最多 25%，随舰数缩放
+[P982] 右侧不能造屏卫舰，反潜只剩舰载机与中排的少量反潜部件（`carrier_helipad_asw` 一类）。这里给一个**随舰数缩放、上限 25%** 的虚空屏卫：舰队越大，主力舰之间越能互相掩护；舰队越小，虚空屏卫就越薄。
+[P983] 缩放用三档实现，避免每回合算小数：少于 20 艘给 10%，20 到 40 艘给 18%，超过 40 艘给 25%。档位由 on_monthly 统计舰数后挂摘精神，不在战斗时动态计算——战斗中改修正会引发重算与掉帧。
+[P984] 表：虚空屏卫的三档。上限 25% 是硬约束，不随科技或学说突破。
+[P985] 
+[P986] 5.7.3　武库舰与航空战列舰
+[P987] 武库舰是「用血换火力」的极端件：弹道导弹搭载量增加，HP 减少，重炮伤害与穿深提高。它的定位是右侧的「一次性火力平台」——你把它开出去，就该做好它回不来的准备。航空战列舰则相反，造价进一步下调，让它从「昂贵玩具」变成「可以量产一半的混合体」。
+[P988] # 武库舰部件：载弹 +、HP −、重炮 +
+[P989] ship_missile_arsenal = {
+[P990]         category = ship_missile
+[P991]         add_stats = {
+[P992]                 build_cost_ic = 1200
+[P993]                 hg_attack = 34
+[P994]                 lg_attack = 0
+[P995]                 max_strength = -40     # 掉血换火力
+[P996]                 reliability = -0.15
+[P997]         }
+[P998]         add_average_stats = {
+[P999]                 hg_armor_piercing = 72
+[P1000]                 lg_armor_piercing = 0
+[P1001]         }
+[P1002] }
+[P1003] 代码：武库舰部件骨架。载弹量字段按 VNR 的导弹栏位实现，具体键待核。
+[P1004] 
+[P1005] 5.7.4　两侧的装甲曲线：前排指数上升，但导弹永远打得穿
+[P1006] 导弹穿深 60 起步，武库舰 72。前排如果只是「一级一级加几十点甲」，等于用算盘对抗计算器——所以前排六级甲改成指数曲线：每一级的装甲值取上一级的 1.5 倍，HP 同步抬升。
+[P1007] 但曲线必须留一个天花板：六级甲的装甲值封在 40，仍然低于导弹的 60。这让导弹**永远打得穿**，只是打得越来越慢——生存性靠 HP 翻倍来买，而不是靠「免疫」。这是整条曲线的设计底线：不让任何一档甲变成「导弹打不动」，否则大后期会退化成一战式的对轰。
+[P1008] 表：前排六甲的指数曲线。装甲 ×1.5 递增，封顶 40；HP 翻倍，所以「扛得住」来自血量而不是免伤。
+[P1009] 右侧的两条曲线方向相反、逻辑相同。**中排**（战列巡洋舰与战列舰）在现有 4 级之上加 5、6 级，装甲相对 4 级 +20% 与 +40%，HP +15% 与 +30%——它们本来就该是最厚的，加厚只是把「主力舰挨打不死」这条承诺兑现到导弹时代。**后排**（航母）除了甲加厚 30%，还要把冷战航母船体的基础搭载量提高 25%：航母的生存靠距离而非装甲，但一旦被追上，厚一点的甲能让它多活一轮，而多出来的搭载量是对「少了一轮输出」的补偿。
+[P1010] # 后排：冷战航母船体的基础搭载量 +25%（覆盖 VNR 船体）
+[P1011] ship_hull_carrier_coldwar = {
+[P1012]         add_stats = {
+[P1013]                 carrier_size = 0.25     # 乘算，具体字段待核
+[P1014]         }
+[P1015] }
+[P1016] 代码：冷战航母搭载量。是否支持乘算写法待实测，若不支持则改为直接写绝对容量。
+[P1017] 
+[P1018] 5.7.5　冷战驱逐舰决议：20 政治点，90 天，造价减半
+[P1019] 解锁冷战驱逐舰船体之后，左侧会拿到一条一次性决议：20 政治点，90 天内驱逐舰船体造价 −50%。它的用途很明确——左侧在导弹时代仍然靠屏卫舰吃饭，而冷战驱逐舰的单价已经翻了一倍，不给这条折扣，左侧会在 1950 年前后直接断粮。
+[P1020] 为什么是 90 天而不是永久：永久减半等于把造价体系拆了；90 天刚好够铺完一到两条产线，是「窗口」而非「新常态」。这也和 8.13 的循环逻辑一致——政治点买的是时间窗，不是永久属性。
+[P1021] POR_coldwar_destroyer = {
+[P1022]         icon = generic_naval
+[P1023]         cost = 20
+[P1024]         days_remove = 90
+[P1025]         days_re_enable = 365
+[P1026]         available = {
+[P1027]                 has_tech = ship_hull_light_coldwar   # 具体 id 待核
+[P1028]         }
+[P1029]         modifier = {
+[P1030]                 production_cost_ship_hull_light = -0.50
+[P1031]         }
+[P1032] }
+[P1033] 代码：冷战驱逐舰折扣。修正项名按 VNR 的 production_cost 一族写，需实测是否作用于船体而非模块。
+[P1034] 
+[P1035] 5.7.6　潜艇：潜水航母，一个「有点用的玩具」
+[P1036] 潜水航母模块给潜艇 5 个载机位，且只允许舰载机。它的定位不是「小航母」，而是「带五架飞机消失的侦察—反潜平台」：一艘潜艇蹲在航线中段，五架舰载机负责找、潜艇负责打，成本只有正牌航母的零头。
+[P1037] 为了让它真的有用，而不是变成纯亏的装饰件，这一版把代价调轻了：造价压到 450，HP 只扣 10 而不是 20，隐蔽性只掉 5%。同时保留两条硬限制——载机量封顶 5、只能挂舰载机——这样它抢不到陆基飞机的编制，也永远不会变成第二条航母线。
+[P1038] 它的用法只有三种：破交时当眼、反潜时补位、大舰队外围当哨。三种都是「便宜的额外能力」，不是「便宜的替代品」——这正是「有点用的玩具」该有的位置。
+[P1039] ship_sub_carrier_hangar = {
+[P1040]         category = ship_sub_hangar
+[P1041]         add_stats = {
+[P1042]                 build_cost_ic = 450      # 从 600 下调
+[P1043]                 carrier_size = 5         # 封顶 5
+[P1044]                 max_strength = -10       # 从 −20 收窄
+[P1045]                 sub_detection = -0.05    # 从 −0.10 收窄
+[P1046]         }
+[P1047] }
+[P1048] 代码：潜水航母机库。5 个载机位是硬上限；机型限制靠飞机栏位过滤，待核。
+[P1049] 
+[P1050] 5.7.7　必须核实的接口
+[P1051] 导弹模块的 `lg_attack` 归零后，VNR 的射控与栏位是否会拒绝该设计（部分栏位要求轻炮值 > 0）。
+[P1052] 武库舰的「载弹量」在 VNR 里是哪个字段——是 `carrier_size` 式的栏位，还是导弹模块自带的弹量计数。
+[P1053] 前排六级甲与中排五、六级甲的编号是否和 VNR 的 1~4 级连续，插入新等级会不会打乱既有设计。
+[P1054] `carrier_size = 0.25` 这种乘算写法在船体上是否成立；若不成立，需要改成绝对容量并逐一改三个年代的航母。
+[P1055] `production_cost_ship_hull_light` 是否作用于船体本身；若它作用于模块，减半会变成「模块便宜一半」，与设计意图相反。
+[P1056] 潜水航母的飞机栏位过滤：`carrier_size` 只给容量，不给机型限制，可能需要额外的 `air_wing` 类别约束。
+[P1057] 第六章　空军：机体分流
+[P1058] 6.1　机体分类与定位
+[P1059] 空军的分类比陆军更清晰，因为原版的机体分级本身就对应了不同的作战半径与任务类型。
+[P1060] 
+[P1061] 
+[P1062] 舰载机的处理需要额外说明：它同时受「航母造价」和「自身机体」两条线影响。长矛侧因为航母被封锁，舰载机实际上很少出场；盾牌侧则相反，舰载机是后排体系的重要延伸。这个联动是自动发生的，不需要额外写修正。
+[P1063] 
+[P1064] 6.2　实现代码
+[P1065] 
+[P1066] # 长矛侧空军
+[P1067] equipment_bonus = {
+[P1068] small_plane_airframe = {
+[P1069] build_cost_ic = -0.30
+[P1070] air_agility = 0.20
+[P1071] maximum_speed = 0.15
+[P1072] air_attack = 0.15
+[P1073] air_defence = 0.10
+[P1074] instant = yes
+[P1075] }
+[P1076] medium_plane_airframe = {
+[P1077] build_cost_ic = 1.00
+[P1078] air_range = -0.10
+[P1079] instant = yes
+[P1080] }
+[P1081] large_plane_airframe = {
+[P1082] build_cost_ic = 1000000   # +100000000%，等于禁止
+[P1083] air_range = -0.20
+[P1084] instant = yes
+[P1085] }
+[P1086] }
+[P1087] 
+[P1088] # 盾牌侧空军
+[P1089] equipment_bonus = {
+[P1090] small_plane_airframe = {
+[P1091] build_cost_ic = 1000000   # +100000000%，等于禁止
+[P1092] air_agility = -0.15
+[P1093] instant = yes
+[P1094] }
+[P1095] medium_plane_airframe = {
+[P1096] build_cost_ic = -0.15
+[P1097] air_range = 0.15
+[P1098] air_defence = 0.15
+[P1099] instant = yes
+[P1100] }
+[P1101] large_plane_airframe = {
+[P1102] build_cost_ic = -0.30
+[P1103] air_range = 0.20
+[P1104] air_attack = 0.20
+[P1105] instant = yes
+[P1106] }
+[P1107] }
+[P1108] 
+[P1109] 空军的写死逻辑与陆军同构，只是把「底盘」换成「机体」：长矛侧把 large_plane_airframe 写死（+100000000%），盾牌侧把 small_plane_airframe 写死，各自保留一条中间路线。
+[P1110] 为什么盾牌侧敢写死小型机：它的制空不靠战斗机，靠的是防空炮、雷达与重战（medium_plane_airframe 归在盾牌侧，造价 −25%）。这不是「放弃天空」，是「换一种方式守天空」——代价是开战初期会被对手的 CAS 咬得很疼，需要靠 4.3 的防空支援连与要塞撑过去。
+[P1111] 偏向侧的降价也同步加了一档：长矛侧小型机 −30%、盾牌侧重型机 −25% 与大型机 −30%。降价不是福利，是让「选对边」在生产面板上立刻看得见——玩家不需要读文档，只需要看价格。
+[P1112] 
+[P1113] 6.3　侦察机：情报体系的物理接口
+[P1114] 侦察机是整个方案里最特殊的一个兵种，因为它同时属于两个系统：空军和情报。我的处理是把它做成两条系统之间的物理接口——侦察机的作战效率直接转化为情报网络增长速度，而情报等级又反过来强化侦察机。
+[P1115] 这个闭环一旦成立，间谍系统就从「一个可有可无的附加功能」变成了「需要真实工业投入的战略资源」。玩家必须分配工厂去生产侦察机，才能维持高等级的情报网，而这个投入又会挤占主战装备的产能。这是本方案中最重要的一个机会成本设计。
+[P1116] 
+[P1117] 你最初的构想是「侦察机全方面加强」，第一版里我把它做成了两侧共用的机体强化。你后来给出的方向更锋利：进攻侧侦察机降低造价，防守侧强化侦察机效果。这个分化比共用强化好得多——它把侦察机从「两边都要的公用件」变成了权力平衡上又一个真实的取舍点。实现上分两层：
+[P1118] 
+[P1119] # 第一层：侦察机机体强化（按权力平衡分侧）
+[P1120] # 长矛侧：降价量产 —— 用数量铺情报网
+[P1121] equipment_bonus = {
+[P1122] medium_plane_scout_plane_airframe = {
+[P1123] build_cost_ic = -0.35
+[P1124] air_range = 0.20
+[P1125] surface_detection = 0.15
+[P1126] instant = yes
+[P1127] }
+[P1128] }
+[P1129] 
+[P1130] # 盾牌侧：性能强化 —— 少而精，守纵深
+[P1131] equipment_bonus = {
+[P1132] medium_plane_scout_plane_airframe = {
+[P1133] build_cost_ic = 0.10
+[P1134] air_range = 0.35
+[P1135] air_agility = 0.25
+[P1136] surface_detection = 0.40
+[P1137] sub_detection = 0.30
+[P1138] instant = yes
+[P1139] }
+[P1140] }
+[P1141] 
+[P1142] # 第二层：国家级侦察效率（随权力平衡方向变化）
+[P1143] # 长矛侧：进攻性侦察 —— 看得见、打得准
+[P1144] modifier = {
+[P1145] air_detection = 0.50
+[P1146] recon_factor = 5.00
+[P1147] air_mission_efficiency = 0.15
+[P1148] }
+[P1149] 
+[P1150] # 盾牌侧：防御性侦察 —— 看得见、守得住
+[P1151] modifier = {
+[P1152] air_detection = 0.50
+[P1153] air_intercept_efficiency = 0.20
+[P1154] enemy_operative_detection_chance = 0.15
+[P1155] }
+[P1156] 
+[P1157] recon_factor 设为 5.00，对应你要求的「侦察 +500%」。这个数值看起来夸张，但因为 recon_factor 的基数本身很小（原版陆军侦察值通常在个位数），实际效果是让侦察值从个位数跃升到几十。在 PVP 中的表现是：对手的部队编制、装备构成、乃至移动意图会以前所未有的速度暴露。
+[P1158] 需要提醒的是，recon_factor 影响的是陆军侦察值，对空中侦察效率的直接影响有限。真正的空中侦察加成来自 air_detection 与 air_mission_efficiency。两者配合才能形成完整的信息优势。
+[P1159] 
+[P1160] 6.4　为什么要给两侧不同的侦察形态
+[P1161] 如果两侧的侦察加成一模一样，那么「侦察机」就变成了一个无差别的公用 buff，玩家在推条时完全不需要考虑它。「降价量产」与「性能强化」这组对立把侦察机变成了权力平衡上的真实取舍：长矛侧买的是覆盖广度——同一条生产线，长矛侧能铺出近乎两倍的机群，情报网增长与 recon_factor 的复合效应靠数量堆出来；盾牌侧买的是纵深质量——单机探测半径更大、更难被击落，在自家空域构成一张打不穿的预警网。
+[P1162] 接入 VNR 之后，这组分化多了一层海战意义：VNR 把「双方探测差」直接换算成阵位优势（最多 +30%）。长矛侧的阵位已经在 5.3 里钉死 100%，探测差对它只剩先手发现与潜艇偷袭的价值；真正吃这条红利的是盾牌侧——它的舰队小、不吃数量惩罚，基础阵位 70%，精锐侦察机保证家门口的探测差永远为正，正好把阵位补满，配合岸基航空与雷达构成纵深预警。机会成本的设计意图不变——侦察机始终在挤占主战装备的产能，长矛侧更便宜，但依旧要占工厂。
+[P1163] 第七章　情报系统：从辅助到主轴
+[P1164] 7.1　设计前提：中立意识形态
+[P1165] 情报体系挂靠中立意识形态，这不是一个装饰性的设定，而是有明确机制含义的：中立国家在游戏早期没有阵营保护，必须依靠自身的情报能力判断谁会成为敌人；同时中立国家的政治体制允许情报机构保持相对独立的运作，这为「情报机构成为国中之国」提供了合理性。
+[P1166] 葡萄牙恰好是这段论述的原生载体。history/countries/POR - Portugal.txt 开局即写明 ruling_party = neutrality（不结盟 60%、民主 20%、法西斯 10%、共产 10%），国家元首萨拉查的意识形态是中立阵营下的 despotism（专制主义）。更妙的是开局精神 POR_unstable_republic（不稳定共和国）：政治点获取 −50%、建造速度 −20%、每周稳定度 −0.5%——政权先天不稳，情报机构才有「国之支柱」的叙事位置，这正是历史上 PVDE（1933 年成立，后改组为 PIDE）在萨拉查体制中的真实地位。原版树里甚至已经有一枚「间谍之都」精神（POR_the_capital_of_espionage）：特工位 +1、四系情报各 +5%、敌特抓捕 +10%、反间谍 −0.25。mod v0.9.0 起（v0.10.3 未变）覆写原版 common/ideas/portugal.txt，只把该精神的 intelligence_agency_defense 从 −0.25 改为 +0.5（反间谍 +0.5），其余数值不变；分支核心国策完成时再用定制精神 POR_prism_agency_core 替换它。
+[P1167] 实现上，通过国策锁定意识形态漂移：在「中立宪章」国策完成时施加一个极高的 drift_defence_factor，同时在决议中禁用其他意识形态的宣传活动。
+[P1168] 
+[P1169] 7.2　情报机构的四段成长
+[P1170] 情报体系不是一次性给满的，它分四段成长，每一段都对应一个明确的投入产出比。这个结构保证了玩家在整局游戏中都有「下一步该投什么」的决策。
+[P1171] 
+[P1172] 
+[P1173] 表中「建立」一行在 1.17 里有精确的引擎定义：点击情报页的「建立情报机构」按钮后，占用 5 座民用工厂、耗时 30 天（AGENCY_CREATION_DAYS 与 AGENCY_CREATION_FACTORIES，00_defines.lua 的 NOperatives 段）。覆写后的「间谍之都」精神（特工位 +1、四系情报 +5%、反间谍 +0.5）可以视作这条成长线的第 0 段；POR_prism_agency_core 为特工位 +2、四系情报各 +20%、情报网增长 +50%——分支核心国策完成时，用定制精神 POR_prism_agency_core 把它替换掉，而不是与它叠加，避免早期数值失控。
+[P1174] 
+[P1175] 7.3　左侧：进攻性情报（设计提案，端点精神未实装情报块）
+[P1176] 长矛侧的情报逻辑是「先看见，再打击」。所有的加成最终都服务于一个目的：在对手完成部署之前找到他的弱点。
+[P1177] 
+[P1178] # POR_spear_extreme_idea 的情报部分
+[P1179] modifier = {
+[P1180] # ---- 编制与网络 ----
+[P1181] operative_slot = 2
+[P1182] new_operative_slot_bonus = 3
+[P1183] intel_network_gain_factor = 0.50
+[P1184] intel_network_gain = 0.20
+[P1185] 
+[P1186] # ---- 行动效率 ----
+[P1187] operation_outcome = 0.15
+[P1188] operation_cost = -0.20
+[P1189] intelligence_operation_speed = 0.25
+[P1190] own_operative_intel_extraction_rate = 0.40
+[P1191] 
+[P1192] # ---- 特工生存 ----
+[P1193] own_operative_capture_chance_factor = -0.50
+[P1194] own_operative_detection_chance_factor = -0.35
+[P1195] own_operative_forced_into_hiding_time_factor = -0.50
+[P1196] 
+[P1197] # ---- 情报获取 ----
+[P1198] army_intel_factor = 1.50
+[P1199] navy_intel_factor = 1.50
+[P1200] airforce_intel_factor = 1.50
+[P1201] civilian_intel_factor = 2.00
+[P1202] intel_from_operatives_factor = 0.50
+[P1203] intel_from_combat_factor = 0.30
+[P1204] 
+[P1205] # ---- 密码学 ----
+[P1206] decryption_power = 3
+[P1207] crypto_strength = 2
+[P1208] encryption = 2
+[P1209] }
+[P1210] 
+[P1211] 这里有几处需要解释的取舍。
+[P1212] 第一，operative_slot 给 2 而不是更多。原版特工上限是 10，且每 5 级机构升级才 +1 位，初始 +2 已经是相当可观的加速。给到 3 以上会让前期情报网络铺得太快，PVP 中会形成「开局间谍碾压」的不健康局面。
+[P1213] 第二，civilian_intel_factor 给到 2.00（+200%），明显高于其他三线。这是因为民用情报直接对应「对手的工业结构」，而在 PVP 中，判断对手在造什么比判断对手有多少师更重要。
+[P1214] 第三，故意没有给 intel_effectiveness 之类的全局穿透。所有加成都在「获取速度」和「行动效率」上，而不是「直接看穿」。这是为了守住第一章的第三条铁律：情报优势必须可反制。
+[P1215] 
+[P1216] 还有一处上限必须点明：原版把「情报优势转战斗加成」封在 +15%。define 写在 common/defines/00_defines.lua 的 ARMY_INTEL_COMBAT_BONUS_MAX_BONUS = 0.15，情报 5 起算、50 满，攻防各乘 1.0（ARMY_INTEL_COMBAT_BONUS_FACTOR_ATTACK / _DEFENSE）。也就是说，哪怕情报拉满，战场收益也只有一成半——对一个把情报当第三条资源轴的方案来说，这个天花板太矮。
+[P1217] 本方案允许把上限抬到 0.40（2.7 倍）：只改 MAX_BONUS 一个值，两个 FACTOR 保持 1.0；如果希望情报优势更偏进攻，把 FACTOR_DEFENSE 压到 0.5，让这 40% 主要落在突破上。这样 7.3 的 army_intel_factor = 1.5 才有意义——它让你更快摸到 50 点情报，而上限决定摸到之后能换多少伤害。
+[P1218] 代价必须写清楚：defines 是全局的，对手也吃这 40%。所以它只适合单机、合作局，或双方事先约定的 PVP 房；公平房建议保持 0.15，改用下面这条只对一方生效的补偿写法。
+[P1219] 补偿写法不动 defines：目标国首都情报网 ≥50 时，解锁一条 90 天的决议，给自己挂 POR_intel_overmatch（army_attack_factor +0.10、breakthrough_factor +0.10）。它只对葡萄牙生效，代价是每 90 天要重新投一次情报，被反间打断就归零——这比改全局 define 更符合「情报可被反制」的第三条铁律。
+[P1220] 
+[P1221] 7.4　右侧：防御性情报（设计提案，端点精神未实装情报块）
+[P1222] 盾牌侧的情报逻辑完全相反：不是看见别人，而是让别人看不见你，同时把任何渗透行为变成对手的损失。
+[P1223] 
+[P1224] # POR_shield_extreme_idea 的情报部分
+[P1225] modifier = {
+[P1226] # ---- 反间谍核心 ----
+[P1227] intelligence_agency_defense = 5
+[P1228] enemy_operative_detection_chance = 0.50
+[P1229] enemy_operative_capture_chance_factor = 0.50
+[P1230] enemy_operative_intel_extraction_rate = -0.40
+[P1231] enemy_spy_negative_status_factor = -0.30
+[P1232] 
+[P1233] # ---- 内部稳定 ----
+[P1234] stability_factor = 0.50
+[P1235] war_support_factor = 0.25
+[P1236] resistance_target = -0.30
+[P1237] foreign_subversive_activites = -0.50
+[P1238] 
+[P1239] # ---- 加密 ----
+[P1240] crypto_strength = 4
+[P1241] encryption = 4
+[P1242] decryption_power = -1
+[P1243] 
+[P1244] # ---- 情报共享（给盟友） ----
+[P1245] army_intel_to_others = 0.25
+[P1246] navy_intel_to_others = 0.25
+[P1247] airforce_intel_to_others = 0.25
+[P1248] }
+[P1249] 
+[P1250] 本段代码是原始设计提案；当前 mod v0.10.3 的 POR_shield_extreme_idea 只含陆军、海军与造价修改，没有情报块。已实装的反间谍修正在覆写后的原版「间谍之都」精神中：intelligence_agency_defense = +0.5（原版为 −0.25）。作为设计基线，intelligence_agency_defense 即游戏内显示的「反间谍」数值；提案中的 5 点对应初版 +5 设想。这个数值的语义是「每回合抵消对手多少情报网络强度」，在 PVP 中的表现是对手的特工在你境内几乎无法建立有效网络。
+[P1251] enemy_operative_capture_chance_factor = 0.50 是最狠的一条：它不仅让对手失败，还让对手的特工被抓。配合 -50% 的对方网络增长，对手每一次渗透尝试都在净亏损。这就是「防御性情报」的终极形态——不是我不让你来，而是你来了就回不去。
+[P1252] 
+[P1253] 7.5　三层免疫：政变、内战、合作政府
+[P1254] 这是你原始构想中技术含量最高的一部分，需要拆开来讲。三个「免疫」在引擎里的实现方式完全不同。
+[P1255] 
+[P1256] 7.5.1　政变免疫：靠稳定度门槛
+[P1257] 原版没有「无法被政变」的修正项。政变行动的可用性检查里硬编码了三个稳定度门槛：非主要国家且未开战时要求目标稳定度低于 0.7，未开战时低于 0.5，任何情况下低于 0.35。
+[P1258] 这意味着只要稳定度足够高，政变在数学上就不可能触发。右侧给出的 stability_factor = 0.50，配合基础的稳定度投资，足以让三个门槛全部失效。
+[P1259] 如果需要一个更硬的保险，可以在国际行动定义中为目标国添加排除标记。但这会影响到所有国家，通常不必要。
+[P1260] 
+[P1261] 7.5.2　合作政府免疫：靠国家规则
+[P1262] 这个有直接接口。合作政府行动的可用性检查依赖 has_rule = can_create_collaboration_government，而这个规则是可以通过 set_rule 效果直接关闭的。
+[P1263] 
+[P1264] # 在国策或决议中执行
+[P1265] set_rule = {
+[P1266] can_create_collaboration_government = no
+[P1267] }
+[P1268] 
+[P1269] 这是三个免疫里最干净的一个实现，一行代码搞定，且只影响本国。
+[P1270] 
+[P1271] 7.5.3　内战免疫：靠稳定度 + 战争支持度
+[P1272] 内战没有单一的免疫开关。它的触发条件是「稳定度低 + 战争支持度低 + 存在不受欢迎的意识形态」，三者同时满足。
+[P1273] 因此内战免疫不是靠某一条修正，而是靠稳定度与战争支持度的双重堆叠。右侧给出 stability_factor = 0.50 与 war_support_factor = 0.25，配合国策中的额外加成，可以让内战条件在绝大多数情况下无法满足。
+[P1274] 需要诚实说明的是：这是「实质免疫」而非「硬免疫」。如果玩家故意把国家搞到崩溃边缘，内战仍然可能发生。我认为这是合理的——完全无法内战的政体在游戏性上是反直觉的。
+[P1275] 
+[P1276] 7.6　同阵营的溢出效应
+[P1277] 先看引擎自带的阵营情报红利：LaR 的特工槽位说明写得很清楚——「成为间谍主管后，更多国家加入阵营就能解锁更多特工槽位」。成为间谍主管需要 3 次机构升级，外加 50 政治点（BECOME_SPYMASTER_PP_COST）或 1 点阵营行动点（BECOME_SPYMASTER_FI_COST）；此后阵营每多一个成员，特工槽位就多一个。这意味着为葡萄牙拉阵营成员，本身就是在给情报体系充值——阵营扩张与情报主轴在引擎层就是正反馈。
+[P1278] 你提出「同阵营国家反间谍 +2、+25% 稳定」，这属于反方向的溢出：把葡萄牙的精神红利分发给盟友。它没有直接的跨国修正项，引擎不支持「我的修正影响盟友」这种单向传递。
+[P1279] 实现方式是通过决议向盟友分发精神。具体做法是在右侧抵达极端档位时，通过 on_activate 触发一个隐藏决议，遍历所有同阵营国家，向它们施加一个轻量的精神。
+[P1280] 
+[P1281] # 在 POR_shield_extreme_idea 的 on_add 中
+[P1282] on_add = {
+[P1283] if = {
+[P1284] limit = { is_in_faction = yes }
+[P1285] every_other_country = {
+[P1286] limit = {
+[P1287] is_in_faction_with = ROOT
+[P1288] NOT = { has_idea = POR_faction_intel_gift }
+[P1289] }
+[P1290] add_ideas = POR_faction_intel_gift
+[P1291] }
+[P1292] }
+[P1293] }
+[P1294] 
+[P1295] # POR_faction_intel_gift 的内容
+[P1296] POR_faction_intel_gift = {
+[P1297] allowed = { always = yes }
+[P1298] removal_cost = -1
+[P1299] modifier = {
+[P1300] intelligence_agency_defense = 2
+[P1301] stability_factor = 0.25
+[P1302] }
+[P1303] }
+[P1304] 
+[P1305] 这个实现有两个已知的副作用需要处理：一是盟友退盟后精神不会自动移除，需要在 on_deactivate 中做一次反向遍历；二是如果盟友自己也走了右侧路线，会出现精神叠加，需要在 limit 中加判断。这两处细节在实装时容易漏掉。
+[P1306] 
+[P1307] 7.7　情报与权力平衡的耦合关系
+[P1308] 这是整个方案的核心命题，也是你最初想要「细化」的部分。我用一张表来收束：
+[P1309] 
+[P1310] 
+[P1311] 这张表的读法是：每一行都是玩家必须做的选择。你不可能同时拥有「外派间谍的成功率」和「反间特工的保护」——这正是权力平衡存在的意义。
+[P1312] 而僵局一列的存在，是为了给那些「暂时不想选边」的玩家一条出路。它的收益明显低于两侧，但没有任何额外成本。这在 PVP 中对应一种真实的战术：在局势明朗之前保持中立，等对手先暴露意图。
+[P1313] 第八章　国策树：挂在葡萄牙树上
+[P1314] 8.1　挂接点与总体布局
+[P1315] 棱镜协议不另起炉灶：mod v0.10.2 以当前安装的 1.20.2.1 原版 common/national_focus/portugal.txt 为基线复制到 mod 同名路径，再追加 22 枚 PRISM 国策，通过 relative_position_id 挂在「间谍之都」正下方；绝对列 43~51、行 11~20，与原版树（行 0~9）零重叠；1.20.2.1 原版树 126 枚 + PRISM 22 枚 = 全树 148 枚 focus。8.1 的国策树图为设计示意，PRISM 树 22 枚及其在「间谍之都」下方的挂载关系与实装一致，原版节点以 1.20.2.1 基线为准。原版萨拉查线的骨架是 POR_estado_novo（新国家体制，与人民阵线 POR_popular_front 互斥）→ POR_portuguese_legion（葡萄牙军团）→ POR_strengthen_the_regime（巩固政权）。其中「巩固政权」的 available 已经在用本方案需要的语法：has_country_leader = { character = POR_antonio_de_oliveira_salazar ruling_only = yes }，外加 8 万人力与 800 件步兵、支援装备的要求——原版自己就是「萨拉查政权靠国家机器换稳固」的写法。
+[P1316] 棱镜协议分支挂在「间谍之都」（POR_the_capital_of_espionage）的正下方：prerequisite 指向它，relative_position_id 也指向它，不再与原版并排另起一条支线。这样做的收益是「挂载」而不是「另起」——原版把葡萄牙的情报野心放在这个位置，本方案只是接着它往下写。原版链：新国家体制（POR_estado_novo）→ 支持西班牙国民军（POR_support_the_spanish_nationalists）→ 葡萄牙军团（POR_portuguese_legion）→ 巩固政权（POR_strengthen_the_regime）→ 间谍之都（POR_the_capital_of_espionage）。
+[P1317] 图：第八章国策树全图（钢铁雄心4 1.20 原版国策树样式：背景为原版 tiled_focus_bg 平铺纹理，图标为原版 goals 素材，节点命名与分支结构取自原版）。金为主干，青为政治线，赭红与钢蓝为军事线左、右支，绿为工业与巴西支线，琥珀为伊比利亚线，银灰为原版节点，红色 ✕ 为原版互斥；军事线两支的入口由平衡条判定，且二选一互斥：完成任一支入口后另一条永久锁定。
+[P1318] 
+[P1319] 
+[P1320] 
+[P1321] 8.2　触发机制：完成国策「棱镜协议」后的启动窗口（v0.8.0 实装）
+[P1322] 8.3　阵营创建：棱镜协议模板
+[P1323] 国策完成时创建阵营。1.20 的阵营走模板系统（common/factions/templates/）：美联邦就是这么来的——USA 历史文件在开局执行 create_faction_from_template = faction_template_usa_commonwealth；葡萄牙树自己也有现成用例（3315 行附近）：set_rule = { can_create_factions = yes } 之后接 create_faction_from_template。中立国家默认没有创建阵营的规则，set_rule 这一句不可省。棱镜协议模板如下：
+[P1324] 
+[P1325] # common/factions/templates/PRISM_factions.txt
+[P1326] faction_template_prism_protocol = {
+[P1327] name = PRISM_PROTOCOL_FACTION
+[P1328] icon = GFX_faction_logo_generic_17
+[P1329] manifest = faction_manifest_defense_of_democracy
+[P1330] can_leader_join_other_factions = yes
+[P1331] 
+[P1332] goals = {
+[P1333] faction_goal_growing_the_faction
+[P1334] faction_goal_industrial_expansion
+[P1335] }
+[P1336] }
+[P1337] 
+[P1338] 关键字段是 can_leader_join_other_factions = yes，它决定阵营领袖能否带着整个阵营投奔更大的联盟，是 8.4 的「整体站队」钩子。goals 是 1.17 新增的阵营目标系统（common/factions/goals/），给成员国提供共同任务界面，上线初期先挂两个通用目标占位，后续可定制「情报网覆盖 X 国」这类专属目标。创建动作写进国策完成效果（块语法抄自美国树泛美阵营的写法）：
+[P1339] 
+[P1340] # 在国策 completion_reward 中
+[P1341] set_rule = { can_create_factions = yes }
+[P1342] create_faction_from_template = {
+[P1343] template = faction_template_prism_protocol
+[P1344] name = PRISM_PROTOCOL_FACTION
+[P1345] }
+[P1346] 
+[P1347] 8.4　美联邦先例：傀儡跟随、阵营迁移与特工槽位
+[P1348] 你观察到的开局格局——美国与菲律宾同在「美联邦」，历史线上整体并入同盟国——是三个引擎机制叠在一起的结果。棱镜协议把这三个机制全部收为己用：
+[P1349] 
+[P1350] 傀儡自动跟随宗主阵营。USA 历史文件用 set_autonomy = { target = PHI autonomous_state = autonomy_colony } 把菲律宾钉成殖民地级傀儡，傀儡不进外交谈判，宗主在哪它就在哪。对棱镜协议的含义：阵营扩张时优先考虑「拉入阵营或傀儡化」双重绑定，而不是裸结盟。
+[P1351] 阵营领袖可以整体迁移。美联邦模板写了 can_leader_join_other_factions = yes；历史线上美联邦整体并入同盟国走的就是这类路径。棱镜协议模板保留同一开关：平时孤立自盟，战时按情报判断整体站队——这正好回应「中立国家早期没有阵营保护」的问题：保护不必开局就有，但必须在战争到来前由情报系统预判并完成迁移。
+[P1352] 阵营成员反哺特工槽位。官方界面文案明确：成为间谍主管后，更多国家加入阵营就能解锁更多特工槽位。棱镜协议阵营每吸纳一个成员，葡萄牙的情报能力就实际变强一次；拥有「不妥协不投降」DLC 时还能用阵营行动点（faction initiative）加速这一进程——葡萄牙树创建人民阵线阵营时就在用 add_faction_initiative = 1。
+[P1353] 
+[P1354] 把三件事串成玩法闭环：情报机构建成 → 棱镜协议阵营成立 → 用进攻性情报（7.3）评估哪些中立国值得拉拢、哪些威胁必须先手 → 决议邀请入盟或傀儡化 → 特工槽位扩张 → 情报能力再上一层 → 大战爆发前决定整体站队还是继续做情报孤岛。阵营不是这条线的终点，而是情报体系的外延。
+[P1355] 
+[P1356] 8.5　双线结构：政治线与军事线
+[P1357] 
+[P1358] 
+[P1359] mod v0.8.0 起彻底取消日期门槛与自动补全原版国策链（v0.10.4 沿用）。入口顺序是：原版「间谍之都」→ 国策「棱镜协议」（POR_prism_protocol，cost 10，萨拉查执政即可，不再先看 POR_prism_unlocked）→ 完成奖励写入 POR_prism_unlocked、初始化 POR_puppet_count = 0、创建阵营、激活权力平衡条并替换「间谍之都」精神 → 一次性启动决议 POR_prism_protocol_trigger 亮起（0 政治点、只可一次）→ v0.10.1 起开窗即兑现 150 政治点、15% 基础稳定度、PIDE 精神与 8 个满经验摩托化师（v0.10.3 修正为 9 摩 + 6 摩炮并在 capital_scope 中生成） → 之后按 8.13 / 8.14 走工业与渗透链。
+[P1360] # common/national_focus/portugal.txt（根国策，节选）
+[P1361] focus = {
+[P1362]     id = POR_prism_protocol
+[P1363]     available = { has_country_leader = { character = POR_antonio_de_oliveira_salazar ruling_only = yes } }
+[P1364]     prerequisite = { focus = POR_the_capital_of_espionage }
+[P1365]     relative_position_id = POR_the_capital_of_espionage
+[P1366]     x = 0
+[P1367]     y = 7
+[P1368]     completion_reward = {
+[P1369]         set_country_flag = POR_prism_unlocked
+[P1370]         set_variable = { POR_puppet_count = 0 }
+[P1371]         set_rule = { can_create_factions = yes }
+[P1372]         create_faction_from_template = { template = faction_template_prism_protocol name = PRISM_PROTOCOL_FACTION }
+[P1373]         set_power_balance = { id = POR_spear_vs_shield set_default = yes }
+[P1374]         swap_ideas = { remove_idea = POR_the_capital_of_espionage add_idea = POR_prism_agency_core }
+[P1375]     }
+[P1376] }
+[P1377] 
+[P1378] # common/decisions/PRISM_decisions.txt
+[P1379] POR_prism_category = {
+[P1380]     POR_prism_protocol_trigger = {
+[P1381]         icon = generic_operation
+[P1382]         cost = 0
+[P1383]         fire_only_once = yes
+[P1384]         visible = { original_tag = POR  has_dlc = "La Resistance" }
+[P1385]         available = {
+[P1386]             has_intelligence_agency = yes
+[P1387]             has_country_leader = { character = POR_antonio_de_oliveira_salazar ruling_only = yes }
+[P1388]             # v0.8.0：不再看日期，改看已完成国策「棱镜协议」
+[P1389]             has_completed_focus = POR_prism_protocol
+[P1390]         }
+[P1391]         complete_effect = {
+[P1392]             # v0.10.1：开窗即刻兑现
+[P1393]             add_political_power = 150
+[P1394]             add_stability = 0.15
+[P1395]             add_ideas = POR_pide_drive_idea
+[P1396]             if = { limit = { NOT = { has_template = "PIDE Motorized" } }
+[P1397]                 division_template = { name = "PIDE Motorized" is_locked = no  # v0.10.3：锁模板会导致不能训练/改编制
+[P1398]                     regiments = { 9 × motorized + 6 × mot_artillery_brigade } } }
+[P1399]             capital_scope = {
+                create_unit = {
+[P1400]                 division = "division_template = \"PIDE Motorized\" start_experience_factor = 1.0 start_equipment_factor = 1.0"
+[P1401]                 owner = POR
+[P1402]                     count = 8
+[P1403]                 }
+[P1404]             set_country_flag = POR_prism_unlocked
+[P1405]         }
+[P1406]         ai_will_do = { base = 0 }
+[P1407]     }
+[P1408] }
+[P1409] 
+[P1410] 权力平衡条与推条：平衡条在根国策完成时激活，推条按钮的 visible 为 has_country_flag = POR_prism_unlocked，因此平衡条一出现即可点。v0.9.0 起「向左一格 / 向右一格」只在 POR_bop_category 中各保留一个入口，15 政治点、±0.10、即时可重复、无冷却；主决议面板里的 _alt 第二入口已删除。
+[P1411] v0.10.1 启动窗口奖励（v0.10.3 修正实装）：一次性决议 POR_prism_protocol_trigger 的 complete_effect 在写旗标之外，额外给 150 政治点、add_stability = 0.15（Effects 文档为 0~1 小数，不是 15）、挂上 POR_pide_drive_idea，并创建锁定模板「PIDE Motorized」（9 摩托化 + 6 摩托化炮兵）后用 create_unit 生成 8 个满经验、满装备的师（start_experience_factor = 1.0、start_equipment_factor = 1.0）；模板仅在 has_template 为假时创建，避免重复。v0.10.3 修复：原 create_unit 写在国家作用域触发 create_unit -- invalid scope state 导致 8 个师未刷出，现包入 capital_scope（州作用域，与原版 AFG 用例一致）；is_locked 由 yes 改为 no，使 PIDE 模板可训练、可改编制；摩托化炮兵营由 4 个增至 6 个。
+[P1412] 新精神 POR_pide_drive_idea「推动PIDE行动」写在 common/ideas/PRISM_window_ideas.txt：stability_factor = 0.10、political_power_factor = 0.15、political_power_gain = 0.5、operative_slot = 1、intel_network_gain_factor = 0.25、own_operative_capture_chance_factor = −0.25、intelligence_agency_defense = 2。接口依据为 Wiki Effects 与 1.20.2.1 effects_documentation.md 的 add_stability / add_political_power / create_unit 条目，以及原版 AFG / SOV 用例；审计 unknown = 0。这把「开窗口」从纯状态切换变成一次可见的实力兑现，也让 10.x 的抢线读招多了一个可以观察的信号。
+[P1413] 
+[P1414] PVP 读招随之改变：不再有「1937.1.1 之后看有没有点启动决议」的日期线，而是看葡萄牙走完「间谍之都」后是否立刻点亮「棱镜协议」与启动决议；情报机构仍需在启动决议前建成（5 座民工厂、30 天），但不再是开局一个月的死线。
+[P1415] 原来是一条单线：棱镜协议往下，先中立、再国防、再评估、再抉择，最后才分叉。这条线有个毛病——它把「国家怎么站」和「军队怎么造」串在同一根绳上，玩家每点一枚军事国策，都要先付一枚政治国策的时间。
+[P1416] 现在拆成两条，共用同一个根。政治线三枚：中立宪章锁意识形态、战略评估给特工位、路线抉择做政治收束——8.4 那条「整体站队」的钩子就落在这里。军事线从棱镜已擦净起：35 天、+50 陆军经验，国防白皮书把分侧装备限制打开，再往下才是长矛与盾牌。
+[P1417] 分线的第一个变化是节奏。军事分支原来要到第 6 层才亮（棱镜协议加四枚前置），现在是第 4 枚（棱镜协议、擦净、白皮书），省下大约半年。这半年是给生产的：7.2 的情报机构、8.13 的工业循环、以及两支新加的产能国策，都要在这半年里落地。
+[P1418] 第二个变化是权重。政治线走到哪，不影响军事线能不能点；但军事线两支之间现在是二选一互斥——选定一侧后另一侧永久锁定，详见 8.7.1。唯一的入口门槛是按平衡条判定，见 8.6 与 8.7。
+[P1419] 8.5.1　棱镜已擦净：军事线的入口
+[P1420] 名字是本节的隐喻：情报是镜片，擦干净了才看得见自己军队的问题。这枚国策只做一件事——把情报积累换成陆军经验，35 天、+50 点，再写一个旗标 POR_military_line 当军事线的总闸。
+[P1421] # common/national_focus/POR_prism.txt（续）
+[P1422] focus = {
+[P1423]     id = POR_prism_wiped_clean
+[P1424]     icon = GFX_focus_por_wiped_clean
+[P1425]     cost = 5                      # 35 天
+[P1426]     prerequisite = { focus = POR_prism_protocol }
+[P1427]     relative_position_id = POR_prism_protocol
+[P1428]     x = 0
+[P1429]     y = 2
+[P1430] 
+[P1431]     available = { has_country_flag = POR_prism_unlocked }
+[P1432] 
+[P1433]     completion_reward = {
+[P1434]         army_experience = 50
+[P1435]         set_country_flag = POR_military_line
+[P1436]     }
+[P1437] 
+[P1438]     search_filters = { FOCUS_FILTER_ARMY }
+[P1439] }
+[P1440] 代码：35 天之所以写成 cost = 5，是因为 1 点 cost 等于 7 天；这枚国策是全树唯一一枚「短、只给经验」的节点。
+[P1441] 为什么是经验而不是产能：50 点刚好够改一次编制，也够把一项装备的原型提前一半。它不给任何产线，给的是选择权——军事线真正值钱的东西在白皮书与两支分支上，擦净只负责把门推开。
+[P1442] 35 天也是刻意的：短到可以在等平衡条的时候顺手点掉，长到不能当免费午餐。如果它顺带给产能，玩家会先点它再点别的，军事线就成了一条开局必点的捷径；只给经验，它就只是一个转轴。
+[P1443] 
+[P1444] 8.6　军事线·左支：长矛路线
+[P1445] 
+[P1446] 
+[P1447] 左支的第一枚是军工优先（军 3），它同时是入口和门槛：平衡条必须左于 −0.20 才亮，且右支旗标 POR_prism_route_shield 不存在。这条规则把「你想怎么打」和「你现在在哪」绑成一件事——军事线的方向不是你点出来的，是你先在决议里把条推过去，国策只负责确认。完成这一枚即置 POR_prism_route_spear，右支入口永久锁定，详见 8.7.1。
+[P1448] 入口之后不再判条。进了左支，后面六枚在任何档位都能点，哪怕平衡条被对手的推条顶回中间。理由很实际：中途锁死会让半条分支变成死代码，而分支自带推条（每枚 −0.10 到 −0.20），会自己把条压回左侧。
+[P1449] 生产节点两枚：军工优先把工厂产出拉起来，装甲流水线把造价压下去，位置在入口与中段。它们不推条——产能是中性的，路线才分左右。
+[P1450] 第 8 层「闪电战」是一个刻意的代价节点：全军 +15% 速度，同时扣 10% 稳定度。这个交易在 PVP 里划算（速度的战术优势远大于稳定度损失），但也意味着走左支的玩家在政变免疫上天然弱于右侧。
+[P1451] # common/national_focus/POR_prism_military.txt
+[P1452] focus = {
+[P1453]     id = POR_prism_arms_first
+[P1454]     icon = GFX_focus_por_arms_first
+[P1455]     cost = 8
+[P1456]     prerequisite = { focus = POR_prism_defence_white_paper }
+[P1457]     relative_position_id = POR_prism_defence_white_paper
+[P1458]     x = -2
+[P1459]     y = 1
+[P1460] 
+[P1461]     available = {
+[P1462]         has_country_flag = POR_military_line
+[P1463]         power_balance_value = { id = POR_spear_vs_shield value < -0.20 }
+[P1464]     }
+[P1465] 
+[P1466] completion_reward = { set_country_flag = POR_prism_route_spear  add_ideas = POR_arms_first  POR_prism_lock_military_route = yes }
+[P1467] }
+[P1468] 
+[P1469] # common/ideas/POR_prism_military_ideas.txt
+[P1470] POR_arms_first = {
+[P1471]     allowed = { always = yes }
+[P1472]     removal_cost = -1
+[P1473]     modifier = {
+[P1474]         industrial_capacity_factory = 0.08
+[P1475]         production_factory_max_efficiency_factor = 0.10
+[P1476]     }
+[P1477] }
+[P1478] 
+[P1479] POR_armor_line = {
+[P1480]     allowed = { always = yes }
+[P1481]     removal_cost = -1
+[P1482]     modifier = {
+[P1483]         equipment_bonus = { armor = { build_cost_ic = -0.08 } }
+[P1484]         production_factory_max_efficiency_factor = 0.05
+[P1485]     }
+[P1486] }
+[P1487] 代码：入口国策与两枚生产精神。available 里的 power_balance_value 是本节唯一的门槛写法；精神不推条，推条的是后面五枚作战国策。
+[P1488] 
+[P1489] 8.7　军事线·右支：盾牌路线
+[P1490] 
+[P1491] 
+[P1492] 右支对称：入口是民转军（军 3），平衡条右于 +0.20 才亮，且左支旗标 POR_prism_route_spear 不存在；完成即置 POR_prism_route_shield 并永久锁定左支。两支的入口把同一根平衡条切成三段：左段给长矛，右段给盾牌，中间那段谁也不给——没选边之前，军事线不亮。
+[P1493] 两支的产能设计刻意不对称。左支买的是「单位时间更多产出」（工厂产出与效率上限），右支买的是「更快把工厂建出来」（建造速度与消费品下降）。前者在工业基础已经厚的时候更强，后者在 1936 到 1938 的爬坡期更强——这正好对应两条路线的时间偏好：长矛要在 1939 年之前打出去，盾牌可以等到 1941。
+[P1494] 第 9 层「绝对安全」仍是右支终点（政变免疫 + 极端档解锁）；左支的第 9 层「全面进攻」是它的镜像。两条支的产能国策都在第 3 层与第 7 层，作战国策夹在中间——先有产线，再谈打法。
+[P1495] # common/national_focus/POR_prism_military.txt（续）
+[P1496] focus = {
+[P1497]     id = POR_prism_civil_to_military
+[P1498]     icon = GFX_focus_por_civil_to_military
+[P1499]     cost = 8
+[P1500]     prerequisite = { focus = POR_prism_defence_white_paper }
+[P1501]     relative_position_id = POR_prism_defence_white_paper
+[P1502]     x = 2
+[P1503]     y = 1
+[P1504] 
+[P1505]     available = {
+[P1506] has_country_flag = POR_military_lineNOT = { has_country_flag = POR_prism_route_spear }
+[P1507]         power_balance_value = { id = POR_spear_vs_shield value > 0.20 }
+[P1508]     }
+[P1509] 
+[P1510] completion_reward = { set_country_flag = POR_prism_route_shield  add_ideas = POR_civil_to_military  POR_prism_lock_military_route = yes }
+[P1511] }
+[P1512] 
+[P1513] POR_civil_to_military = {
+[P1514]     allowed = { always = yes }
+[P1515]     removal_cost = -1
+[P1516]     modifier = {
+[P1517]         production_speed_buildings_factor = 0.15
+[P1518]         consumer_goods_factor = -0.05
+[P1519]     }
+[P1520] }
+[P1521] 
+[P1522] POR_infantry_standard = {
+[P1523]     allowed = { always = yes }
+[P1524]     removal_cost = -1
+[P1525]     modifier = {
+[P1526]         equipment_bonus = { infantry_equipment = { build_cost_ic = -0.08 } }
+[P1527]         production_factory_max_efficiency_factor = 0.05
+[P1528]     }
+[P1529] }
+[P1530] 代码：右支的入口与两枚生产精神。与左支同构，只有门槛方向、精神内容与 x 坐标不同。
+[P1531] 
+[P1532] 平衡含义：互斥放大了两支强度差——玩家只会先选强的一侧。两条线的入口成本与收益应对齐，否则另一支会成为死支；这也是 PVP 读招价值的前提：双方都必须有两条可走的线。
+[P1533] 需要同步修改的配置：common/national_focus/portugal.txt 两个入口的 available 加 NOT 对方旗标、completion_reward 置旗并调兜底；common/scripted_effects/PRISM_effects.txt 新增兜底效果；common/on_actions/PRISM_on_actions.txt 月检调用；本地化两条入口 desc 改为二选一口径；README 同步。mod v0.3.1 已按此实装。
+[P1534] }
+[P1535]         POR_prism_lock_military_route = yes
+[P1536]         add_ideas = POR_arms_first
+[P1537]         set_country_flag = POR_prism_route_spear
+[P1538] completion_reward = {
+[P1539] }
+[P1540]         power_balance_value = { id = POR_spear_vs_shield value < -0.20 }
+[P1541]         NOT = { has_country_flag = POR_prism_route_shield }
+[P1542]         has_country_flag = POR_military_line
+[P1543] available = {
+[P1544] # 左支入口（右支镜像，旗标名与阈值取反）
+[P1545] 冲突处理：正常路径只有 0 或 1 个旗标。若控制台、旧存档或脚本把两个旗标同时写入，POR_prism_lock_military_route 执行「左支优先」裁定：清除 route_shield 旗标与右支七枚精神（POR_civil_to_military、POR_fortress_doctrine、POR_defence_in_depth、POR_prism_nation_in_arms、POR_infantry_standard、POR_iron_wall、POR_absolute_security），保留左支。该效果在两个入口完成时各调用一次，并挂进 on_monthly_POR 做月度对账。
+[P1546] 锁定与切换：锁定发生在完成入口的瞬间（国策一次只能推进一个，不存在两条同时进行）。选定后没有游戏内切换操作；平衡条仍可推到另一侧，但只改变 BOP 档位与对应精神，不再改变军事线归属。已选支线后续七枚只依赖前置链，不受锁定影响。
+[P1547] 触发条件：两支入口仍共同要求 POR_military_line 与「国防白皮书」，再按平衡条方向判定（左 < −0.20 / 右 > +0.20）。互斥旗标是叠加条件，不是替代：没选边时看条，选过边后只认旗标。
+[P1548] 8.7.1　军事线互斥：旗标、锁定与冲突处理
+[P1549] 互斥规则：两条军事线是同一对象（葡萄牙）的二选一。完成任一支入口国策即置对应旗标——左支 POR_prism_route_spear、右支 POR_prism_route_shield；另一侧入口的 available 因为 NOT 旗标立即失效，永久不可触发，不是灰着可点，而是从可选列表消失。
+[P1550] 8.8　国策代码骨架
+[P1551] 以下给出分支核心国策的完整实现，其余节点按同样结构扩展。
+[P1552] 
+[P1553] # common/national_focus/POR_prism.txt
+[P1554] focus = {
+[P1555] id = POR_prism_protocol
+[P1556] icon = GFX_focus_por_salazar
+[P1557] cost = 10
+[P1558] 
+[P1559] available = {
+[P1560] has_country_flag = POR_prism_unlocked
+[P1561] has_country_leader = {
+[P1562] character = POR_antonio_de_oliveira_salazar
+[P1563] ruling_only = yes
+[P1564] }
+[P1565] }
+[P1566] 
+[P1567] prerequisite = { focus = POR_strengthen_the_regime }
+[P1568] relative_position_id = POR_strengthen_the_regime
+[P1569] x = 2
+[P1570] y = 2
+[P1571] 
+[P1572] completion_reward = {
+[P1573] set_rule = { can_create_factions = yes }
+[P1574] create_faction_from_template = {
+[P1575] template = faction_template_prism_protocol
+[P1576] name = PRISM_PROTOCOL_FACTION
+[P1577] }
+[P1578] set_power_balance = {
+[P1579] id = POR_spear_vs_shield
+[P1580] set_default = yes
+[P1581] }
+[P1582] swap_ideas = {
+[P1583] remove_idea = POR_the_capital_of_espionage
+[P1584] add_idea = POR_prism_agency_core
+[P1585] }
+[P1586] custom_effect_tooltip = POR_prism_faction_created_tt
+[P1587] }
+[P1588] 
+[P1589] search_filters = { FOCUS_FILTER_POLITICAL FOCUS_FILTER_INDUSTRY }
+[P1590] }
+[P1591] 
+[P1592] set_power_balance 的 set_default = yes 是必须的：它的作用是把平衡条初始化为定义中的 initial_value，并激活整个 BOP 系统。如果漏掉这一句，后续所有的 add_power_balance_value 都会静默失败，这一点在实装时极易踩坑。
+[P1593] 
+[P1594] relative_position_id 把这枚国策钉在「巩固政权」右下方，与原版「间谍之都」同层错开；swap_ideas 用定制精神 POR_prism_agency_core（特工位 +2、四系情报 +20%、网络增长 +50%）替换原版间谍之都，作为情报主轴的起点。这个写法在葡萄牙树里有三处先例（4784、4858、4885 行的 swap_ideas），语法无风险。
+[P1595] 8.9　渗透巴西：先练手，再动伊比利亚
+[P1596] 伊比利亚那套流水线有五步，任何一步失败都会把整条线拖到 1942 年之后。巴西是同一套流水线的低风险练习场：地理上远离欧洲战场，政治上没有内战三分支，资源与人口又能直接喂给本土。
+[P1597] 把它放在伊比利亚之前，还有一个结构上的理由：巴西的收束门槛更低（关系 60、影响 2，而不是 80 与 3），玩家可以先在这里学会「渗透—施压—收束」的节奏，再去处理西班牙那三条分支。
+[P1598] 
+[P1599] 8.9.1　三步流水线
+[P1600] 文化渗透：40 政治点，+1 影响，给巴西挂一个文化交流的好感修正。
+[P1601] 经济渗透：需要关系 ≥30，60 政治点，+1 影响，并给葡萄牙一个 120 天的贸易红利精神。
+[P1602] 政治收束：关系 ≥60 且影响 ≥2，把巴西变成傀儡，挂 POR_brazil_lusitanian。
+[P1603] 与伊比利亚的差异有三点：没有内战分支，只有一条线；门槛更低；收束之后不做核心化——巴西太远，核心化在投降度上没有意义，葡萄牙要的是资源、兵源与一个横渡大西洋的落脚点。
+[P1604] 代价同样明确：巴西的工业基础薄，傀儡化之后每年能给的东西有限；真正的收益是「不会有人从南美捅你」，以及一条通往非洲的跳板。
+[P1605] 
+[P1606] # common/national_focus/POR_prism_brazil.txt
+[P1607] focus = {
+[P1608]         id = POR_prism_brazil_hands
+[P1609]         icon = GFX_focus_por_brazil
+[P1610]         cost = 10
+[P1611] 
+[P1612]         prerequisite = { focus = POR_prism_protocol }
+[P1613]         relative_position_id = POR_prism_protocol
+[P1614]         x = 2
+[P1615]         y = 2
+[P1616] 
+[P1617]         available = {
+[P1618]                 has_country_flag = POR_prism_unlocked
+[P1619]                 country_exists = BRA
+[P1620]                 NOT = { is_in_faction_with = BRA }
+[P1621]         }
+[P1622] 
+[P1623]         completion_reward = {
+[P1624]                 add_ideas = POR_brazil_hands
+[P1625]                 BRA = {
+[P1626]                         add_opinion_modifier = {
+[P1627]                                 target = ROOT
+[P1628]                                 modifier = POR_lusitanian_ties
+[P1629]                         }
+[P1630]                 }
+[P1631]         }
+[P1632] }
+[P1633] 代码：渗透巴西的国策。与伊比利亚共用同一个前置，但只有一条结算分支。
+[P1634] 
+[P1635] # common/decisions/POR_prism_brazil.txt
+[P1636] POR_prism_brazil = {
+[P1637]         icon = generic_political_actions
+[P1638]         visible = { has_idea = POR_brazil_hands }
+[P1639] 
+[P1640]         POR_prism_brazil_culture = {
+[P1641]                 cost = 40
+[P1642]                 days_re_enable = 90
+[P1643]                 available = {
+[P1644]                         check_variable = { POR_brazil_influence < 3 }
+[P1645]                 }
+[P1646]                 complete_effect = {
+[P1647]                         add_to_variable = { POR_brazil_influence = 1 }
+[P1648]                         BRA = {
+[P1649]                                 add_opinion_modifier = {
+[P1650]                                         target = ROOT
+[P1651]                                         modifier = POR_lusitanian_ties
+[P1652]                                 }
+[P1653]                         }
+[P1654]                 }
+[P1655]         }
+[P1656] 
+[P1657]         POR_prism_brazil_fold = {
+[P1658]                 cost = 100
+[P1659]                 fire_only_once = yes
+[P1660]                 available = {
+[P1661]                         check_variable = { POR_brazil_influence > 1 }
+[P1662]                         BRA = { has_opinion = { target = ROOT value > 59 } }
+[P1663]                 }
+[P1664]                 complete_effect = {
+[P1665]                         set_autonomy = {
+[P1666]                                 target = BRA
+[P1667]                                 autonomy_state = autonomy_puppet
+[P1668]                         }
+[P1669]                         add_ideas = POR_brazil_lusitanian
+[P1670]                 }
+[P1671]         }
+[P1672] }
+[P1673] 代码：三步决议。门槛按 60 / 2 设，比伊比利亚低一档，作为流水线的教学关。
+[P1674] 
+[P1675] 8.10　伊比利亚的七色光芒
+[P1676] 「七色」不是修辞。葡萄牙伸进西班牙的手只有七种：兵、战、使、交、谍、属、土——分别对应火星兵、战争目标、志愿军、关系、间谍机构、傀儡化、核心化。前两种只在一种窗口里同时可用：内战打得正凶、双方都还没抱上大国；后五种贯穿内战前后，只是深浅不同。
+[P1677] 做成一条国策、三条结算分支，外加一条由同一国策解锁的延伸分支（分支四，8.10.4），理由与 8.2 同源：玩家无法预知西班牙会走到哪一步，让他提前押注，等于让一半的对局在点下国策之前就输掉。引擎在国策完成的那一刻判定走哪条分支，玩家只需要决定「要不要把手伸进去」。
+[P1678] 
+[P1679] 8.10.1　分支一：兵与战
+[P1680] 条件：SPR 处于内战，且 SPR 与它的内战对手都没有加入阵营。结算：load_oob 直接投放 24 个师，并对所有参战方 create_wargoal。这是整条国策唯一的「暴富」窗口，也是唯一一个不给长期 buff 的分支。
+[P1681] 编成是 20 个「伊比利亚线列」师（9 步 + 工兵 + 炮兵支援连）加 4 个「七色突击」师（12 步 + 6 中坦）。为什么是 24 个：葡萄牙开局 9 个师，24 个是 2.7 倍；而窗口本身极窄——历史上西班牙内战 1936 年 7 月爆发，德意苏的介入在三个月内完成，游戏里只要任一方入阵营，这条分支就永久关闭。给少了没人愿意在窗口里动手，给多了窗口一关就永远追不回来。
+[P1682] 三条约束必须写死。第一，部队经验 0.2，不给新装备，用你当前的模板——火星兵可以改变数量，不能改变质量。第二，落点必须是葡萄牙本土州，写进西班牙境内会在生成当天被包围。第三，这批师不随国策撤销，窗口一关就是绝版，所以它的强度上限应该由「窗口概率」而不是「数值」来控制。
+[P1683] 
+[P1684] # common/national_focus/POR_prism_iberia.txt
+[P1685] focus = {
+[P1686]         id = POR_prism_iberian_sevenfold_light
+[P1687]         icon = GFX_focus_por_iberian_light
+[P1688]         cost = 10
+[P1689] 
+[P1690]         prerequisite = { focus = POR_prism_protocol }
+[P1691]         relative_position_id = POR_prism_protocol
+[P1692]         x = 4
+[P1693]         y = 0
+[P1694] 
+[P1695]         available = {
+[P1696]                 has_country_flag = POR_prism_unlocked
+[P1697]                 country_exists = SPR
+[P1698]                 NOT = { is_in_faction_with = SPR }
+[P1699]         }
+[P1700] 
+[P1701]         completion_reward = {
+[P1702]                 if = {
+[P1703]                         limit = {
+[P1704]                                 SPR = { has_civil_war = yes }
+[P1705]                                 POR_prism_spain_no_faction = yes
+[P1706]                         }
+[P1707]                         load_oob = "POR_iberian_expedition"
+[P1708]                         POR_prism_wargoal_on_spain = yes
+[P1709]                         add_ideas = POR_iberian_light_sword
+[P1710]                 }
+[P1711]                 else_if = {
+[P1712]                         limit = { SPR = { has_civil_war = yes } }
+[P1713]                         if = {
+[P1714]                                 limit = { POR_prism_is_pvp = yes }
+[P1715]                                 add_ideas = POR_iberian_light_veil_pvp
+[P1716]                         }
+[P1717]                         else = {
+[P1718]                                 add_ideas = POR_iberian_light_veil_pve
+[P1719]                         }
+[P1720]                 }
+[P1721]                 else = {
+[P1722]                         add_ideas = POR_iberian_light_refraction
+[P1723]                 }
+[P1724]         }
+[P1725] 
+[P1726]         search_filters = { FOCUS_FILTER_POLITICAL FOCUS_FILTER_WAR_SUPPORT }
+[P1727] }
+[P1728] 代码：国策本体。三条分支在完成时判定，玩家无法在点击前预知走哪条。
+[P1729] 
+[P1730] # common/scripted_triggers/POR_prism_triggers.txt
+[P1731] POR_prism_is_pvp = {
+[P1732]         any_other_country = { is_ai = no }
+[P1733] }
+[P1734] 
+[P1735] POR_prism_spain_no_faction = {
+[P1736]         SPR = {
+[P1737]                 has_civil_war = yes
+[P1738]                 is_in_faction = no
+[P1739]         }
+[P1740]         NOT = {
+[P1741]                 any_other_country = {
+[P1742]                         is_at_war_with = SPR
+[P1743]                         is_in_faction = yes
+[P1744]                 }
+[P1745]         }
+[P1746] }
+[P1747] 代码：阵营判定。不按 tag 枚举内战双方——两边共用 SPR，按 tag 只能命中一个实例；用 is_at_war_with 反查才拿得到对面。
+[P1748] 
+[P1749] # common/scripted_effects/POR_prism_effects.txt
+[P1750] POR_prism_wargoal_on_spain = {
+[P1751]         every_country = {
+[P1752]                 limit = { is_at_war_with = SPR }
+[P1753]                 ROOT = {
+[P1754]                         create_wargoal = {
+[P1755]                                 type = annex_everything
+[P1756]                                 target = PREV
+[P1757]                                 expire = 0
+[P1758]                         }
+[P1759]                 }
+[P1760]         }
+[P1761]         create_wargoal = {
+[P1762]                 type = annex_everything
+[P1763]                 target = SPR
+[P1764]                 expire = 0
+[P1765]         }
+[P1766] }
+[P1767] 代码：对全部参战方下战争目标。every_country 以「与 SPR 交战」为筛，天然覆盖内战两边。
+[P1768] 
+[P1769] # history/units/POR_iberian_expedition.txt
+[P1770] division_template = {
+[P1771]         name = "POR_Iberian_line"
+[P1772]         regiments = {
+[P1773]                 infantry = { x = 0 y = 0 }
+[P1774]                 infantry = { x = 0 y = 1 }
+[P1775]                 infantry = { x = 0 y = 2 }
+[P1776]                 # ……共 9 个步兵营
+[P1777]         }
+[P1778]         support = {
+[P1779]                 engineer = { x = 0 y = 0 }
+[P1780]                 artillery = { x = 0 y = 0 }
+[P1781]         }
+[P1782] }
+[P1783] 
+[P1784] units = {
+[P1785]         division = {
+[P1786]                 name = "1a Divisão Ibérica"
+[P1787]                 location = 12345   # 必须是葡萄牙本土省份 id
+[P1788]                 division_template = "POR_Iberian_line"
+[P1789]                 start_experience_factor = 0.2
+[P1790]         }
+[P1791]         # ……共 20 个线列师、4 个突击师
+[P1792] }
+[P1793] 代码：火星兵的 OOB 骨架。location 写错国境，部队会在生成当天被包围。
+[P1794] 
+[P1795] 8.10.2　分支二：使与谍
+[P1796] 条件：内战至少一方在阵营内。结算：不给兵，给一套「不流血也能下刀」的修正。这套修正按对手是谁分成两套——PVE 侧重关系增长，PVP 侧重强制杠杆，两者共用的只有志愿军上限。
+[P1797] 为什么必须分开：关系是双向的，但只有对方愿意配合时才会涨。对 AI，opinion_gain_monthly_factor 是实打实的加速；对人类西班牙，他完全可以把关系压在 79 不动，你的 +50% 只是在放大一个不存在的增量。所以 PVE 给「涨得快」，PVP 给「不用你同意也能涨」——一条强制杠杆决议，直接挂好感修正，并把杠杆计入收束条件。
+[P1798] 判定方式：POR_prism_is_pvp 用 any_other_country = { is_ai = no } 反查——单人局里除自己全是 AI，多人局里只要有一个非 AI 就是 PVP。判定在国策完成时做一次，之后不再变；中途有人接管 AI 国家，不影响已经给出的那一套。
+[P1799] 为什么不给兵：一方入阵营意味着大国已经下场，这时投 24 个师只会把葡萄牙变成战场。正确的做法是把内战拖成一场长期渗透，让西班牙在战争结束时欠你一个人情——这个人情就是分支三的入口。
+[P1800] 这两枚精神的设计意图是「让玩家在战争结束前就开始做战后的事」：志愿军是明线，关系与杠杆是暗线；明线决定你在西班牙还剩多少体面，暗线决定你在战后能拿走多少。两条线在这里第一次合流。
+[P1801] 
+[P1802] # common/ideas/POR_prism_ideas.txt
+[P1803] # PVE：关系是明线，能涨就是收益
+[P1804] POR_iberian_light_veil_pve = {
+[P1805]         allowed = { always = yes }
+[P1806]         removal_cost = -1
+[P1807]         modifier = {
+[P1808]                 send_volunteer_factor = 0.50
+[P1809]                 opinion_gain_monthly_factor = 0.50
+[P1810]                 improve_relations_maintain_cost_factor = -0.25
+[P1811]                 political_power_gain = 0.05
+[P1812]         }
+[P1813] }
+[P1814] 
+[P1815] # PVP：关系涨不涨不由你，改用不依赖同意的杠杆
+[P1816] POR_iberian_light_veil_pvp = {
+[P1817]         allowed = { always = yes }
+[P1818]         removal_cost = -1
+[P1819]         modifier = {
+[P1820]                 send_volunteer_factor = 0.50
+[P1821] 
+[P1822]                 operation_outcome = 0.15
+[P1823]                 intelligence_operation_speed = 0.25
+[P1824]                 operation_cost = -0.20
+[P1825]                 operative_slot = 1
+[P1826]         }
+[P1827] }
+[P1828] 代码：两枚精神，同一国策按 POR_prism_is_pvp 二选一。PVE 买时间，PVP 买手段。
+[P1829] 
+[P1830] 8.10.3　分支三：光的折射
+[P1831] 条件：内战结束。这条分支是整条国策的主菜——不打仗，把西班牙变成傀儡，再变成核心。五步流水线：渗透、施压、改换门庭、收束、附庸，每一步都留下可被对手打断的窗口。
+[P1832] 渗透「经济渗透」：需要西班牙境内情报网在首都州达到 30，90 天冷却，+1 影响，并给对方挂一个 −5% 工厂产出的定向修正。
+[P1833] 施压「外交施压」：需要关系 ≥50，75 政治点，+1 影响。这一步是明面上的，对手看得见，也会去拉关系对冲。
+[P1834] 改换门庭：影响 ≥2 且情报网在首都州 ≥30，100 政治点，把西班牙执政党改为中立。它是傀儡化的前置条件——不先换掉政体，后面的收束决议不会亮。
+[P1835] 收束「光的折射」：关系 ≥80 且影响 ≥3，把西班牙变成傀儡——中立政体、领导人改名「伊比利亚半岛和平委员会」、挂上 POR_iberian_peace 精神。
+[P1836] 降自治「拆解自治」：75 政治点，−0.1 自治度，90 天冷却，可重复；这是把傀儡吃成领土的唯一慢车道。
+[P1837] 「大核心」需要单独说清楚：引擎里没有这种类型。add_state_core 同时满足要求的两件事——计入投降度、允许本地征兵；所谓「大」，是它在顺从 60 之后才给，而不是一种新的核心。吞并后先做「清剿旧网」：派一名特工在被占区执行反间，完成后挂 POR_iberian_pacified（抵抗 −15%、顺从增长 +5%、反间谍 +1），顺从才有机会爬到 60。
+[P1838] 
+[P1839] # common/decisions/POR_prism_iberia.txt
+[P1840] POR_prism_refraction = {
+[P1841]         icon = generic_political_actions
+[P1842] 
+[P1843]         visible = { has_idea = POR_iberian_light_refraction }
+[P1844] 
+[P1845]         POR_prism_econ_penetration = {
+[P1846]                 icon = generic_operation
+[P1847]                 cost = 50
+[P1848]                 days_re_enable = 90
+[P1849]                 available = {
+[P1850]                         has_intelligence_agency = yes
+[P1851]                         network_strength = { state = 41 value > 30 }
+[P1852]                         check_variable = { POR_iberian_influence < 3 }
+[P1853]                 }
+[P1854]                 complete_effect = {
+[P1855]                         add_to_variable = { POR_iberian_influence = 1 }
+[P1856]                         SPR = {
+[P1857]                                 add_opinion_modifier = {
+[P1858]                                         target = ROOT
+[P1859]                                         modifier = POR_prism_trade_pressure
+[P1860]                                 }
+[P1861]                         }
+[P1862]                 }
+[P1863]                 ai_will_do = { base = 20 }
+[P1864]         }
+[P1865] 
+[P1866]         POR_prism_leverage_press = {   # 仅 PVP 可见
+[P1867]                 icon = generic_operation
+[P1868]                 cost = 60
+[P1869]                 days_re_enable = 120
+[P1870]                 available = {
+[P1871]                         POR_prism_is_pvp = yes
+[P1872]                         has_intelligence_agency = yes
+[P1873]                         check_variable = { POR_iberian_leverage < 3 }
+[P1874]                 }
+[P1875]                 complete_effect = {
+[P1876]                         add_to_variable = { POR_iberian_leverage = 1 }
+[P1877]                         SPR = {
+[P1878]                                 add_opinion_modifier = {
+[P1879]                                         target = ROOT
+[P1880]                                         modifier = POR_prism_forced_leverage
+[P1881]                                 }
+[P1882]                         }
+[P1883]                 }
+[P1884]                 ai_will_do = { base = 0 }
+[P1885]         }
+[P1886] 
+[P1887]         POR_prism_diplo_pressure = {
+[P1888]                 icon = generic_political_actions
+[P1889]                 cost = 75
+[P1890]                 days_re_enable = 90
+[P1891]                 available = {
+[P1892]                         SPR = { has_opinion = { target = ROOT value > 49 } }
+[P1893]                         check_variable = { POR_iberian_influence < 3 }
+[P1894]                 }
+[P1895]                 complete_effect = {
+[P1896]                         add_to_variable = { POR_iberian_influence = 1 }
+[P1897]                 }
+[P1898]                 ai_will_do = { base = 20 }
+[P1899]         }
+[P1900] }
+[P1901] 代码：渗透、杠杆与施压。network_strength 是州作用域，写首都州（马德里 41）而不是整个国家。
+[P1902] 
+[P1903] # common/opinion_modifiers/POR_prism_opinion.txt
+[P1904] opinion_modifiers = {
+[P1905]         POR_prism_forced_leverage = {
+[P1906]                 value = 25
+[P1907]                 months = 36
+[P1908]                 decay = 1
+[P1909]         }
+[P1910]         POR_prism_trade_pressure = {
+[P1911]                 value = 15
+[P1912]                 months = 24
+[P1913]                 decay = 1
+[P1914]         }
+[P1915] }
+[P1916] 代码：两条好感修正。forced_leverage 给 PVP 的强制杠杆，trade_pressure 给两条线共用的贸易施压。
+[P1917] 
+[P1918] # 同一决议分类内（续）
+[P1919]         POR_prism_shift_court = {
+[P1920]                 icon = generic_political_actions
+[P1921]                 cost = 100
+[P1922]                 fire_only_once = yes
+[P1923]                 available = {
+[P1924]                         check_variable = { POR_iberian_influence > 1 }
+[P1925]                         network_strength = { state = 41 value > 30 }
+[P1926]                         NOT = { SPR = { has_government = neutrality } }
+[P1927]                 }
+[P1928]                 complete_effect = {
+[P1929]                         SPR = {
+[P1930]                                 set_politics = {
+[P1931]                                         ruling_party = neutrality
+[P1932]                                         elections_allowed = no
+[P1933]                                 }
+[P1934]                         }
+[P1935]                 }
+[P1936]         }
+[P1937] 
+[P1938]         POR_prism_the_refraction = {
+[P1939]                 icon = generic_political_actions
+[P1940]                 cost = 100
+[P1941]                 fire_only_once = yes
+[P1942]                 available = {
+[P1943]                         check_variable = { POR_iberian_influence > 2 }
+[P1944]                         OR = {
+[P1945]                                 AND = {
+[P1946]                                         NOT = { POR_prism_is_pvp = yes }
+[P1947]                                         SPR = { has_opinion = { target = ROOT value > 79 } }
+[P1948]                                 }
+[P1949]                                 AND = {
+[P1950]                                         POR_prism_is_pvp = yes
+[P1951]                                         check_variable = { POR_iberian_leverage > 2 }
+[P1952]                                 }
+[P1953]                         }
+[P1954]                         SPR = { is_subject = no has_government = neutrality }
+[P1955]                 }
+[P1956]                 complete_effect = {
+[P1957]                         SPR = {
+[P1958]                                 set_politics = {
+[P1959]                                         ruling_party = neutrality
+[P1960]                                         elections_allowed = no
+[P1961]                                 }
+[P1962]                                 set_country_leader_name = {
+[P1963]                                         ideology = neutrality
+[P1964]                                         name = POR_iberian_peace_committee
+[P1965]                                 }
+[P1966]                         }
+[P1967]                         set_autonomy = {
+[P1968]                                 target = SPR
+[P1969]                                 autonomy_state = autonomy_puppet
+[P1970]                         }
+[P1971]                         add_ideas = POR_iberian_peace
+[P1972]                 }
+[P1973]         }
+[P1974] 
+[P1975]         POR_prism_loosen_autonomy = {
+[P1976]                 icon = generic_political_actions
+[P1977]                 cost = 75
+[P1978]                 days_re_enable = 90
+[P1979]                 available = { SPR = { is_subject = yes } }
+[P1980]                 complete_effect = {
+[P1981]                         SPR = { add_autonomy_ratio = { value = -0.10 } }
+[P1982]                 }
+[P1983]         }
+[P1984] 代码：收束与降自治。set_country_leader_name 只改名，不新建人物——省掉一个角色定义文件。
+[P1985] 
+[P1986] # 同一决议分类内（续）
+[P1987]         POR_prism_purge_old_networks = {
+[P1988]                 icon = generic_operation
+[P1989]                 cost = 50
+[P1990]                 fire_only_once = yes
+[P1991]                 available = {
+[P1992]                         SPR = { is_subject = yes }
+[P1993]                         has_intelligence_agency = yes
+[P1994]                 }
+[P1995]                 complete_effect = {
+[P1996]                         add_ideas = POR_iberian_pacified
+[P1997]                 }
+[P1998]         }
+[P1999] 
+[P2000]         POR_prism_grant_greater_core = {
+[P2001]                 icon = generic_political_actions
+[P2002]                 cost = 25
+[P2003]                 available = {
+[P2004]                         any_controlled_state = {
+[P2005]                                 is_core_of = no
+[P2006]                                 compliance > 59
+[P2007]                         }
+[P2008]                 }
+[P2009]                 complete_effect = {
+[P2010]                         every_controlled_state = {
+[P2011]                                 limit = {
+[P2012]                                         is_core_of = no
+[P2013]                                         compliance > 59
+[P2014]                                 }
+[P2015]                                 ROOT = { add_state_core = THIS }
+[P2016]                         }
+[P2017]                 }
+[P2018]         }
+[P2019] 代码：清剿与核心化。add_state_core 是州作用域的国家效果，逐个州授核心，而不是一次性打包。
+[P2020] 
+[P2021] 8.10.4　分支四：沙漏的终结点
+[P2022] 沙漏的颈口在直布罗陀。谁握住这块岩石，谁就决定地中海的时间流速——这是分支四与前三支最根本的不同：前三支要的是西班牙，这一支要的是一把锁。流水线是同一条，终点不是傀儡，是割让：英国太大，傀儡化不现实；直布罗陀在 1.17 是独立州（history/states/118-Gibralter.txt），割让在引擎里只有一行 transfer_state = 118。
+[P2023] 条件比西班牙更硬：ENG 存在、未与葡萄牙交战、关系 ≥80、影响 ≥2、州 118 仍属英国。割让之后同样按顺从 60 核心化。收益不是工业——是投降度、本地征兵，以及一把锁住地中海口的钥匙。
+[P2024] 风险要写在决议上：transfer_state 是硬剥夺，不产生战争理由也不看阵营；如果英国是阵营领袖，这一步会直接把外交关系打穿。所以「英国未处于战争」是硬条件，不是建议。
+[P2025] 
+[P2026]         POR_prism_the_rock = {
+[P2027]                 icon = generic_political_actions
+[P2028]                 cost = 150
+[P2029]                 fire_only_once = yes
+[P2030]                 available = {
+[P2031]                         country_exists = ENG
+[P2032]                         NOT = { has_war_with = ENG }
+[P2033]                         check_variable = { POR_iberian_influence > 1 }
+[P2034]                         ENG = {
+[P2035]                                 has_opinion = { target = ROOT value > 79 }
+[P2036]                                 owns_state = 118
+[P2037]                         }
+[P2038]                 }
+[P2039]                 complete_effect = {
+[P2040]                         transfer_state = 118
+[P2041]                 }
+[P2042]         }
+[P2043] 代码：巨岩的归属。owns_state 与 transfer_state 都按州 118 写，不按省。
+[P2044] 
+[P2045] 8.10.5　接口核验与风险
+[P2046] 下表是这条国策用到的全部接口，均已在 1.17.3 的原版文件中找到用例；最后一列是实装时最容易出错的地方。
+[P2047] 
+[P2048] 表：七色光芒的接口清单。全部为原版效果或触发器，无自定义修正。
+[P2049] 还有三处非接口层面的风险。第一，内战双方共用 SPR，任何按 tag 写的遍历都会漏掉一半——这是整条国策最容易翻车的地方。第二，24 个火星师会一次性改变巴尔干半岛以外的力量对比，如果对局里西班牙很快入阵营，这条分支就变成死代码，测试时必须分别在「入阵营前」与「入阵营后」各跑一局。第三，AI 不该走分支三：五步流水线太长，AI 会在中途被战争打断；给 AI 的权重只开分支一二，见第九章的 ai_will_do 写法。
+[P2050] 
+[P2051] 8.11　帝国整编：傀儡化、每月火星兵与情报同源
+[P2052] 葡萄牙的体量撑不起「吞并 + 驻军」的占领方式。规则改成三步：所有非核心占领区一律傀儡化；每月按傀儡数量发放定额火星兵；傀儡的情报不再是「共享」，而是与宗主国同源。三步都挂在同一枚精神 POR_imperial_reorganization 上，整编完成才生效。
+[P2053] 
+[P2054] 8.11.1　傀儡化：两条路径
+[P2055] 国家还在，就把自治度压到 puppet；已经被吞并，就用 release_puppet 把它放出来。两条路都只对非核心州生效——核心州不释放，那是本土。释放出来的傀儡要立刻挂两枚精神：POR_subject_levy（每月向宗主国输送人力与产能）与 POR_subject_intel_share（情报上交）。
+[P2056] 为什么必须傀儡化而不是直吞：直吞的代价是驻军与抵抗，葡萄牙没有那么多师去守；傀儡化把驻军成本转成了「自治度管理」，你只需要在关键州压住顺从，剩下的交给本地政府。
+[P2057] # common/decisions/POR_prism_colonies.txt
+[P2058] POR_prism_integrate_subjects = {
+[P2059]         icon = generic_political_actions
+[P2060]         cost = 50
+[P2061]         fire_only_once = yes
+[P2062]         available = { any_country = { is_subject_of = ROOT } }
+[P2063]         complete_effect = {
+[P2064]                 every_country = {
+[P2065]                         limit = { is_subject_of = ROOT }
+[P2066]                         add_ideas = POR_subject_levy
+[P2067]                         add_ideas = POR_subject_intel_share
+[P2068]                 }
+[P2069]                 add_ideas = POR_imperial_reorganization
+[P2070]         }
+[P2071] }
+[P2072] 代码：整编决议。一次遍历所有傀儡，把征税与情报两枚精神统一挂上。
+[P2073] 
+[P2074] 8.11.2　每月火星兵：定额、上限、落点
+[P2075] 每月 1 日由 on_monthly_POR 投放 1 个师，上限 4 个。三个条件缺一不可：整编已完成、计数未到顶、至少还有一个傀儡。OOB 只写 units、不写 division_template，引用已有的 POR_colonial_template——否则每个月都会新建一个同名模板，十个月后你的模板列表会变成一团。
+[P2076] 上限用变量 POR_colonial_levies 记，不用人力或装备判定：人力会被战争抽干，装备会因租借波动，只有变量是稳定的。4 这个数字是「四个傀儡各出一个师」的量级，按 8.12 的右侧路线可以放宽到 6。
+[P2077] # common/on_actions/POR_prism_on_actions.txt
+[P2078] on_monthly_POR = {
+[P2079]         effect = {
+[P2080]                 if = {
+[P2081]                         limit = {
+[P2082]                                 has_idea = POR_imperial_reorganization
+[P2083]                                 check_variable = { POR_colonial_levies < 4 }
+[P2084]                                 any_country = { is_subject_of = ROOT }
+[P2085]                         }
+[P2086]                         load_oob = "POR_colonial_levy"
+[P2087]                         add_to_variable = { POR_colonial_levies = 1 }
+[P2088]                 }
+[P2089]         }
+[P2090] }
+[P2091] 代码：月度定额。上限靠变量，OOB 只含 units、复用既有模板。
+[P2092] 
+[P2093] 8.11.3　情报：从「共享」到「同源」
+[P2094] 原来的写法是让傀儡单向把情报送上来（army_intel_to_others），宗主国拿到的是「别人家的情报」。这不是同源——傀儡看得见的东西你看不见，你看得见的东西它也用不上。改成同源需要两步：双向把三系情报拉满，再打开联盟情报的闸门。
+[P2095] 闸门是原版的 define：00_defines.lua 的 INTEL_FROM_ALLIANCE_FACTOR = 0.3，含义是「联盟内情报按差额的 30% 流动」。把它抬到 1.0，同阵营的傀儡与宗主国就不再是「共享」，而是同一张网。这个值是全局的，改它等于所有同盟都同源——所以只在本 mod 的推荐设置里说明，不写进精神。
+[P2096] 在此之上，傀儡一侧的三系 to_others 从 25% 提到 40%，宗主国一侧补 intel_network_gain_factor +0.5 与 operative_slot +1。两个方向都拉，才叫「透明」。
+[P2097] 这套强度还跟着平衡轴分级——右侧是同化路线，情报一体化更深；左侧是压制路线，傀儡只交税不交心。具体档位见 8.12 的表。
+[P2098] # common/ideas/POR_prism_ideas.txt
+[P2099] POR_subject_intel_share = {
+[P2100]         allowed = { always = yes }
+[P2101]         removal_cost = -1
+[P2102]         modifier = {
+[P2103]                 army_intel_to_others = 0.40
+[P2104]                 navy_intel_to_others = 0.40
+[P2105]                 airforce_intel_to_others = 0.40
+[P2106]                 intel_network_gain_factor = 0.25
+[P2107]         }
+[P2108] }
+[P2109] 
+[P2110] POR_metropole_hub = {
+[P2111]         allowed = { always = yes }
+[P2112]         removal_cost = -1
+[P2113]         modifier = {
+[P2114]                 intel_from_operatives_factor = 0.40
+[P2115]                 intel_network_gain_factor = 0.50
+[P2116]                 operative_slot = 1
+[P2117]         }
+[P2118] }
+[P2119] 
+[P2120] POR_subject_levy = {
+[P2121]         allowed = { always = yes }
+[P2122]         removal_cost = -1
+[P2123]         modifier = {
+[P2124]                 industrial_capacity_factory = 0.05
+[P2125]                 conscription_factor = 0.02
+[P2126]         }
+[P2127] }
+[P2128] 代码：三枚精神。前两枚管情报同源，第三枚管征税——傀儡不只是眼睛，也是钱包。
+[P2129] 
+[P2130] 8.11.4　开局装备全解锁
+[P2131] 原版葡萄牙开局造不了超重底盘与机械化步兵，这条限制在本方案里不成立：一个能同时操作七档平衡轴与傀儡体系的国家，工业门类不该被科技树卡住。开局用 set_technology 把各类型的入门节点一次性授完，葡萄牙与全部傀儡同时生效。
+[P2132] 代价是真实的：解锁不等于能造。超重底盘要钨与铬，机械化要橡胶与钢，葡萄牙的资源根本撑不起全线生产——解锁只是把「不能造」变成「造不起」，后者是经济问题，前者是规则问题。另外，AI 的科研权重会因为节点已解锁而偏移，这一点在第九章的 ai_strategy 里要补一条。
+[P2133] # common/scripted_effects/POR_prism_effects.txt
+[P2134] POR_universal_arsenal_effect = {
+[P2135]         set_technology = {
+[P2136]                 # 陆军底盘与步兵
+[P2137]                 super_heavy_tank = 1
+[P2138]                 mechanized = 1
+[P2139]                 amphibious_mechanized = 1
+[P2140]                 # 空军机体
+[P2141]                 large_plane_airframe = 1
+[P2142]                 # 海军舰体（VNR 沿用原版 id）
+[P2143]                 ship_hull_heavy = 1
+[P2144]                 ship_hull_carrier = 1
+[P2145]                 # ……其余按 common/technologies/ 逐条补齐
+[P2146]         }
+[P2147] }
+[P2148] 
+[P2149] # on_startup 里对葡萄牙与全部傀儡各调一次
+[P2150] on_startup = {
+[P2151]         effect = {
+[P2152]                 POR = { POR_universal_arsenal_effect = yes }
+[P2153]                 every_country = {
+[P2154]                         limit = { is_subject_of = POR }
+[P2155]                         POR_universal_arsenal_effect = yes
+[P2156]                 }
+[P2157]         }
+[P2158] }
+[P2159] 代码：开局授科技。只授「入门节点」，同级后续仍要研究——解锁是门，不是梯子。
+[P2160] 
+[P2161] 8.11.5　风险
+[P2162] 每月 load_oob 会累积部队，上限必须用变量写死；4 是估值，右侧路线可以放到 6。
+[P2163] release_puppet 会重建国家，可能带走你刚核心化的州；释放前先确认目标州不是核心。
+[P2164] 情报同源依赖 INTEL_FROM_ALLIANCE_FACTOR；傀儡退盟或独立，这条路立刻断。
+[P2165] 科技全解锁会打乱 AI 的科研权重，需要在 ai_strategy 里把已解锁节点从权重表里摘掉。
+[P2166] 
+[P2167] 8.12　傀儡政策：左侧压制，右侧同化
+[P2168] 两只手都指向同一件事：不吞并。但手段相反。左侧把傀儡当成税源与兵源，用铁腕压住自治度，吞并按钮的代价被写到五千万政治点——不是不能点，是任何一局都点不下去；右侧把傀儡当成未来的本土，降抵抗、提顺从、加占领效率，但 release_puppet 被禁用，放出去的门焊死。
+[P2169] 这不是拍脑袋的对称。3.7 已经说过，两端在造价上是写死的；傀儡政策是同一条逻辑在政治层的镜像——装备在端点写死，领土也在端点写死。中段（平衡派、偏一）仍然保留两种操作的自由：想吞就慢慢降自治，想放就放出去换好感，代价是两边的收益都拿不满。
+[P2170] 
+[P2171] 表：傀儡政策随平衡轴切换。两端各封死一个方向的操作，中段保留完整自由度。
+[P2172] 
+[P2173] # common/ideas/POR_prism_ideas.txt
+[P2174] POR_puppet_iron_fist = {
+[P2175]         allowed = { always = yes }
+[P2176]         removal_cost = -1
+[P2177]         modifier = {
+[P2178]                 autonomy_gain = -0.90
+[P2179]                 compliance_gain = -0.20
+[P2180]                 resistance_target = 0.10
+[P2181]         }
+[P2182] }
+[P2183] 
+[P2184] POR_puppet_assimilation = {
+[P2185]         allowed = { always = yes }
+[P2186]         removal_cost = -1
+[P2187]         modifier = {
+[P2188]                 resistance_target = -0.25
+[P2189]                 compliance_gain = 0.30
+[P2190]                 occupation_cost = -0.20
+[P2191]                 autonomy_gain = 0.10
+[P2192]         }
+[P2193] }
+[P2194] 代码：两枚政策精神。左侧压自治压顺从，右侧放顺从压抵抗——两枚互斥，由档位挂摘。
+[P2195] 
+[P2196] # 左端点的吞并决议：cost 已无实际意义
+[P2197] POR_prism_annex_subject = {
+[P2198]         icon = generic_political_actions
+[P2199]         cost = 50000000   # 50 政治点 × 100000000%
+[P2200]         available = {
+[P2201]                 has_idea = POR_puppet_iron_fist
+[P2202]                 any_country = { is_subject_of = ROOT }
+[P2203]         }
+[P2204]         complete_effect = {
+[P2205]                 every_country = {
+[P2206]                         limit = { is_subject_of = ROOT }
+[P2207]                         ROOT = {
+[P2208]                                 annex_country = {
+[P2209]                                         target = PREV
+[P2210]                                         transfer_troops = no
+[P2211]                                 }
+[P2212]                         }
+[P2213]                 }
+[P2214]         }
+[P2215] }
+[P2216] 代码：左侧的吞并按钮。它存在，但永远不会亮——这就是「写死」在政治层的写法。
+[P2217] 与西班牙、巴西的衔接：8.9 与 8.10 的收束决议读完档位再分支。左侧的收束给「永久傀儡」版本——傀儡化之后立刻挂 POR_puppet_iron_fist，吞并决议灰掉；右侧的收束给「同化」版本——挂 POR_puppet_assimilation，同时把 release 决议从分类里移除。平衡派与偏一偏二走常规收束，玩家自己想清楚要哪种。
+[P2218] 一句话总结两者的取舍：左侧拿到的是产能与人力，代价是永远多一个「不听话但听话交税」的附庸；右侧拿到的是稳定的占领区，代价是永远不能把它变成「可放手」的独立国。
+[P2219] 
+[P2220] 8.13　十字路口的选择
+[P2221] 这是一条用政治点换产能的工业国策，而且不是一次性买卖：两条决议在同一轮内二选一，一轮走完（135 天）两条重新亮起，可以换一条，也可以两条都不点。
+[P2222] 它被设计成爆发式而不是涓流式：正 buff 的数值远高于 debuff，B 环一次就把整条工业链抬上去一大截，代价是要掏 200 政治点；A 环反过来，不花钱、还倒拿 150，代价是九十天里产能被压住。两条环的差价拉得很开，是因为它们服务的是两种极端处境——「我现在就要产能」和「我现在就要政治点」。
+[P2223] 
+[P2224] 表：两环的时间轴。一轮 135 天，跨轮可重选，不点也不受罚。
+[P2225] 
+[P2226] 8.13.1　逐项数值
+[P2227] 爆发的每一项都写得比反噬重得多——这是爆发式的核心：你花 200 政治点买的是一段「明显不一样」的九十天，而不是百分之几的安慰。全表只有两个比例参数：反噬取爆发的 20%，回血取重罚的 40%。
+[P2228] 
+[P2229] 表：四个状态的完整数值。反噬 = 爆发 × 0.2，回血 = 重罚 × 0.4，其余按比例取整。
+[P2230] 为什么反噬只取 20%：爆发式的前提是「花大钱买一段真高潮」，如果事后还要吃四成反噬，玩家会算成「一次性买了个贵的平局」，那不如不点。20% 的设计意图是——爽是真的，代价是象征性的，但你必须先付得起 200。
+[P2231] 
+[P2232] 8.13.2　这些百分比等于多少产能
+[P2233] 以 1937 年葡萄牙的典型规模——24 座工厂（约 14 民用、8 军用、2 船坞）、消费品占比 30% 为基准，爆发期的等效增益如下。
+[P2234] 
+[P2235] 表：爆发期的等效换算。以 24 工厂为基准，实测后按实际工厂数重算——工厂越多，这条国策越值。
+[P2236] 3.6 工厂年是什么概念：大约等于「凭空多出三座半工厂运转一年」，或者说「一个季度铺完一条半军工线」。这是 200 政治点的价格——按 1 点/天的收入，等于半年的政治点，期间不点顾问、不加速国策。
+[P2237] 
+[P2238] 8.13.3　代码
+[P2239] 两条决议在同一轮内互斥，跨轮自动解锁：互斥靠「四枚精神任一在身即不可点」，不需要永久旗标；冷却 days_re_enable = 135 只负责堵「精神到期、冷却未到」的边界。A 环不花钱反而拿钱，所以 cost 写 0，用 add_political_power 给 150。
+[P2240] # common/national_focus/POR_prism_industry.txt
+[P2241] focus = {
+[P2242]         id = POR_prism_crossroads
+[P2243]         icon = GFX_focus_por_crossroads
+[P2244]         cost = 2
+[P2245]         prerequisite = { focus = POR_prism_protocol }
+[P2246]         completion_reward = {
+[P2247]                 add_political_power = 200
+[P2248]                 set_country_flag = POR_crossroads_ready
+[P2249]         }
+[P2250] }
+[P2251] 
+[P2252] # common/decisions/POR_prism_industry.txt
+[P2253] POR_prism_industry = {
+[P2254]         icon = generic_industrial
+[P2255]         visible = { has_country_flag = POR_crossroads_ready }
+[P2256] 
+[P2257]         POR_crossroads_cash_out = {
+[P2258]                 cost = 0
+[P2259]                 days_re_enable = 135
+[P2260]                 available = {
+[P2261]                         NOT = { has_idea = POR_crossroads_boom }
+[P2262]                         NOT = { has_idea = POR_crossroads_aftermath }
+[P2263]                         NOT = { has_idea = POR_crossroads_bust }
+[P2264]                         NOT = { has_idea = POR_crossroads_recovery }
+[P2265]                 }
+[P2266]                 complete_effect = {
+[P2267]                         add_political_power = 150
+[P2268]                         add_timed_idea = { idea = POR_crossroads_bust days = 90 }
+[P2269]                         country_event = { id = POR_crossroads.2 days = 90 }
+[P2270]                 }
+[P2271]                 ai_will_do = { base = 8 }
+[P2272]         }
+[P2273] 
+[P2274]         POR_crossroads_burst = {
+[P2275]                 cost = 200
+[P2276]                 days_re_enable = 135
+[P2277]                 available = {
+[P2278]                         NOT = { has_idea = POR_crossroads_boom }
+[P2279]                         NOT = { has_idea = POR_crossroads_aftermath }
+[P2280]                         NOT = { has_idea = POR_crossroads_bust }
+[P2281]                         NOT = { has_idea = POR_crossroads_recovery }
+[P2282]                 }
+[P2283]                 complete_effect = {
+[P2284]                         add_timed_idea = { idea = POR_crossroads_boom days = 90 }
+[P2285]                         country_event = { id = POR_crossroads.1 days = 90 }
+[P2286]                 }
+[P2287]                 ai_will_do = { base = 15 }
+[P2288]         }
+[P2289] }
+[P2290] 代码：A 环 cost 0 + 给 150；B 环 cost 200。四枚精神互斥即本轮二选一，冷却 135 天锁边界。
+[P2291] 
+[P2292] # common/ideas/POR_prism_industry_ideas.txt
+[P2293] POR_crossroads_boom = {
+[P2294]         allowed = { always = yes }
+[P2295]         removal_cost = -1
+[P2296]         modifier = {
+[P2297]                 production_factory_max_efficiency_factor = 0.30
+[P2298]                 industrial_capacity_factory = 0.25
+[P2299]                 industrial_capacity_dockyard = 0.25
+[P2300]                 production_speed_buildings_factor = 0.40
+[P2301]                 equipment_conversion_speed = 0.50
+[P2302]                 consumer_goods_factor = -0.80
+[P2303]                 fuel_capacity_factor = 0.40
+[P2304]                 country_resource_steel = 20
+[P2305]                 country_resource_aluminium = 10
+[P2306]         }
+[P2307] }
+[P2308] 
+[P2309] POR_crossroads_aftermath = {
+[P2310]         allowed = { always = yes }
+[P2311]         removal_cost = -1
+[P2312]         modifier = {
+[P2313]                 production_factory_max_efficiency_factor = -0.06
+[P2314]                 industrial_capacity_factory = -0.05
+[P2315]                 industrial_capacity_dockyard = -0.05
+[P2316] production_speed_buildings_factor = -0.01   # 当量 2.8 配 -1%
+[P2317]                 equipment_conversion_speed = -0.10
+[P2318]                 consumer_goods_factor = 0.16
+[P2319]                 fuel_capacity_factor = -0.08
+[P2320]         }
+[P2321] }
+[P2322] 
+[P2323] POR_crossroads_bust = {
+[P2324]         allowed = { always = yes }
+[P2325]         removal_cost = -1
+[P2326]         modifier = {
+[P2327]                 production_factory_max_efficiency_factor = -0.20
+[P2328]                 industrial_capacity_factory = -0.15
+[P2329]                 industrial_capacity_dockyard = -0.15
+[P2330]                 production_speed_buildings_factor = -0.20
+[P2331]                 equipment_conversion_speed = -0.25
+[P2332]                 consumer_goods_factor = 0.60
+[P2333]                 fuel_capacity_factor = -0.25
+[P2334]         }
+[P2335] }
+[P2336] 
+[P2337] POR_crossroads_recovery = {
+[P2338]         allowed = { always = yes }
+[P2339]         removal_cost = -1
+[P2340]         modifier = {
+[P2341]                 production_factory_max_efficiency_factor = 0.08
+[P2342]                 industrial_capacity_factory = 0.06
+[P2343]                 industrial_capacity_dockyard = 0.06
+[P2344]                 production_speed_buildings_factor = 0.08
+[P2345]                 equipment_conversion_speed = 0.10
+[P2346]                 consumer_goods_factor = -0.24
+[P2347]                 fuel_capacity_factor = 0.10
+[P2348]         }
+[P2349] }
+[P2350] 代码：四枚精神。爆发是重罚的 1.5~2 倍，反噬只有爆发的两成——这就是「爆发式」在数值上的样子。
+[P2351] 
+[P2352] # on_daily_POR 调用：四个状态各给一条稳定度曲线
+[P2353] POR_crossroads_stability_tick = {
+[P2354]         if = {
+[P2355]                 limit = { has_idea = POR_crossroads_boom  stability < 1.0 }
+[P2356]                 add_stability = 0.03
+[P2357]         }
+[P2358]         else_if = {
+[P2359]                 limit = { has_idea = POR_crossroads_aftermath }
+[P2360]                 add_stability = -0.005
+[P2361]         }
+[P2362]         else_if = {
+[P2363]                 limit = { has_idea = POR_crossroads_bust }
+[P2364]                 add_stability = -0.010
+[P2365]         }
+[P2366]         else_if = {
+[P2367]                 limit = { has_idea = POR_crossroads_recovery }
+[P2368]                 add_stability = 0.004
+[P2369]         }
+[P2370] }
+[P2371] 代码：每日稳定度。爆发期把稳定度顶到 100%，其余三档线性推进。
+[P2372] 
+[P2373] 8.13.4　为什么每轮都能重选
+[P2374] 两条环服务的是两种处境：B 环换产能，A 环换政治点。处境会变——1937 年你可能正缺工厂，1940 年你可能正缺一次国策加速。锁死路线等于让玩家在局势反转之后无牌可打，这不是深度，是惩罚。所以每 135 天把选择权交回去一次，本身就是设计的一部分。
+[P2375] 允许重选不会被套利，因为同一轮内仍然互斥：四枚精神任一在身，两条决议都点不了。你能做的只是「这一轮买爆发、下一轮卖产能」，而每一轮都要付 135 天的时间成本——横跳不是免费的，它把「连续吃两轮爆发」的机会让了出去。
+[P2376] 「不点也可以」是这条国策的另一半：它不强制你每 135 天做一次决定。既不需要产能、也不需要政治点时，什么都不点就是最优解——没有 upkeep，没有惩罚，只是把这一轮的机会放着。
+[P2377] 
+[P2378] 8.13.5　汇率与三条风险
+[P2379] 把一轮当成一次交易：B 环花 200 政治点换约 2.9 工厂年（3.6 减去两成反噬）；A 环拿 150 政治点，付出约 1.3 工厂年（重罚 2.2 减去回血 0.9）。折算下来，B 环 1 点政治点约值 0.0145 工厂年，A 环 1 点约亏 0.0087 工厂年——买比卖贵 1.7 倍，这是爆发式的定价：产能是稀缺品，政治点是可再生的。
+[P2380] 这个 1.7 倍的价差是刻意留的。如果两者相等，玩家永远只会选「当下缺的那个」，国策就退化成一个兑换所；拉开价差之后，B 环变成「有闲钱才买得起的奢侈品」，A 环变成「穷途末路时的应急血包」——两种处境都真实存在。
+[P2381] 时间链必须接力：add_timed_idea 到期只移除精神，不会自动挂下一段。爆发结束要靠事件挂反噬，重罚结束要靠事件挂回血，漏一个就断链。
+[P2382] 防连点是两层：精神互斥（四枚任一在身都不可点）同时管住「本轮二选一」与「连点」，冷却 135 天管住「精神到期与冷却到期不同天」。不要加永久旗标——那会把可重选的设计锁死。
+[P2383] 强度风险：B 环的 1.7 倍效率如果实测偏高，先动 200 这个价（提到 250），不要动数值——爆发本身是卖点，砍数值等于砍掉这条国策的性格。
+[P2384] 
+[P2385] 8.15　七色光的终点：把阵营变成邀请制
+[P2386] 第八章造了两样东西：一个阵营（8.3）和一堆傀儡（8.11）。两样在战争真到来时各缺一半——傀儡不会替你打仗，独立国又不会白替你打仗。这条分支走了十几个国策、把西班牙和直布罗陀捏在手里之后，最后要回答的就是这句话：棱镜协议是收贡的帮会，还是能上场的联盟。七色光的终点给的是第三种身份——邀请制成员。
+[P2387] 它只有一枚国策：完成给 20% 稳定度、50% 战争支持度、600 政治点，然后解锁一个决议分类。三项奖励都是一次性的，因为这不是国力加成，是战前总动员——稳定度与战争支持度买的是「明天开战也不掉链子」，600 政治点是接下来谈判的预算：最贵的一条决议要 300 点，点完国策你刚好买得起一次大手笔加两次小动作。
+[P2388] 为什么放在尾部：邀请制这三个字只有在你手里有东西可给时才成立。阵营空着的时候你请谁都是空手；等到 8.11 的整编跑起来、8.13 的工业循环转起来，你才有资格把「加入我」说成一份合同，而不是一句请求。
+[P2389] 8.15.1　国策本体
+[P2390] 位置钉在七色光芒正下方第二层，条件里必须有 is_faction_leader = yes。这一条是本节第一个取舍：如果你在 8.4 里选择带着整个阵营并入别人，这枚国策就点不了——邀宴的主人不可能是客人。
+[P2391] # common/national_focus/POR_prism_iberia.txt（续）
+[P2392] focus = {
+[P2393]     id = POR_prism_sevenfold_terminus
+[P2394]     icon = GFX_focus_por_sevenfold_terminus
+[P2395]     cost = 10
+[P2396]     prerequisite = { focus = POR_prism_iberian_sevenfold_light }
+[P2397]     relative_position_id = POR_prism_iberian_sevenfold_light
+[P2398]     x = 0
+[P2399]     y = 2
+[P2400] 
+[P2401]     available = {
+[P2402]         has_country_flag = POR_prism_unlocked
+[P2403]         is_faction_leader = yes
+[P2404]     }
+[P2405] 
+[P2406]     completion_reward = {
+[P2407]         add_stability = 0.20
+[P2408]         add_war_support = 0.50
+[P2409]         add_political_power = 600
+[P2410]         set_country_flag = POR_sevenfold_terminus
+[P2411]     }
+[P2412] 
+[P2413]     search_filters = { FOCUS_FILTER_POLITICAL FOCUS_FILTER_WAR_SUPPORT }
+[P2414] }
+[P2415] 
+[P2416] 代码：三项奖励一次性结算，常驻收益全部放在决议里。600 点是买谈判桌的钱，不是白送的政治点。
+[P2417] 8.15.2　三条决议
+[P2418] 三条决议串成一条通道：铺关系、召唤参战、并入阵营。它们共用同一把尺子——关系是唯一的通行证。60 能喊来打仗，100 能把整个阵营搬过来，中间没有灰色地带。
+[P2419] 「可以而不是一定」有两层。不到门槛，决议根本不出现，你连按钮都看不见；到了门槛，也要你自己点，系统不会在某天早上替你把盟友拖进战争。这两层合起来才是邀请——第一层管「对方愿不愿意」，第二层管「你舍不舍得」。
+[P2420] 表：三条决议。花费按 600 点配平：一次并入（300）加四次召唤（75×4），或一次并入加十二次铺渠道——两种花法都刚好用光。
+[P2421] 「拖家带口」不是形容词。HOI4 的阵营共享战争状态，领袖一旦被拉进战争，成员自动跟进，所以召唤这条决议只写领袖一个国家。并入相反：阵营不会因为领袖换了门庭就整体搬家，必须逐个成员 leave_faction 再 add_to_faction。代码里先快照成员名单再动手，否则领袖一走、阵营解散，剩下的成员就找不到原阵营了。
+[P2422] # common/decisions/POR_prism_sevenfold.txt
+[P2423] POR_prism_sevenfold = {
+[P2424]     icon = generic_political_actions
+[P2425]     visible = { has_country_flag = POR_sevenfold_terminus }
+[P2426] 
+[P2427]     POR_sevenfold_court = {
+[P2428]         icon = generic_political_actions
+[P2429]         cost = 25
+[P2430]         days_re_enable = 30
+[P2431]         target_trigger = {
+[P2432]             FROM = {
+[P2433]                 is_faction_leader = yes
+[P2434]                 NOT = { is_in_faction_with = ROOT }
+[P2435]                 NOT = { is_subject_of = ROOT }
+[P2436]             }
+[P2437]         }
+[P2438]         complete_effect = {
+[P2439]             FROM = {
+[P2440]                 add_opinion_modifier = {
+[P2441]                     target = ROOT
+[P2442]                     modifier = POR_sevenfold_court_opinion
+[P2443]                 }
+[P2444]             }
+[P2445]         }
+[P2446]     }
+[P2447] 
+[P2448]     POR_sevenfold_call_to_arms = {
+[P2449]         icon = generic_political_actions
+[P2450]         cost = 75
+[P2451]         target_root_trigger = { is_at_war = yes  is_faction_leader = yes }
+[P2452]         target_trigger = {
+[P2453]             FROM = {
+[P2454]                 is_faction_leader = yes
+[P2455]                 NOT = { is_in_faction_with = ROOT }
+[P2456]                 has_opinion = { target = ROOT value > 59 }
+[P2457]                 NOT = { has_country_flag = POR_sevenfold_called }
+[P2458]             }
+[P2459]         }
+[P2460]         complete_effect = {
+[P2461]             FROM = { save_scope_as = invitee }
+[P2462]             every_country = {
+[P2463]                 limit = { is_at_war_with = ROOT  NOT = { is_in_faction_with = ROOT } }
+[P2464]                 save_scope_as = foe
+[P2465]                 scope:invitee = {
+[P2466]                     add_to_war = { targeted_alliance = ROOT enemy = scope:foe }
+[P2467]                 }
+[P2468]             }
+[P2469]             FROM = { set_country_flag = POR_sevenfold_called }
+[P2470]         }
+[P2471]     }
+[P2472] 
+[P2473]     POR_sevenfold_merge = {
+[P2474]         icon = generic_political_actions
+[P2475]         cost = 300
+[P2476]         target_trigger = {
+[P2477]             FROM = {
+[P2478]                 is_faction_leader = yes
+[P2479]                 NOT = { is_in_faction_with = ROOT }
+[P2480]                 has_opinion = { target = ROOT value > 99 }
+[P2481]                 NOT = { has_country_flag = POR_sevenfold_absorbed }
+[P2482]             }
+[P2483]         }
+[P2484]         complete_effect = {
+[P2485]             FROM = { save_scope_as = old_leader }
+[P2486]             every_country = {
+[P2487]                 limit = { is_in_faction_with = scope:old_leader }
+[P2488]                 add_to_array = { global.POR_sevenfold_list = THIS }
+[P2489]             }
+[P2490]             every_country = {
+[P2491]                 limit = { is_in_array = { global.POR_sevenfold_list = THIS } }
+[P2492]                 leave_faction = yes
+[P2493]                 add_to_faction = ROOT
+[P2494]                 set_country_flag = POR_sevenfold_absorbed
+[P2495]             }
+[P2496]             clear_array = global.POR_sevenfold_list
+[P2497]             POR_sevenfold_sync_members = yes
+[P2498]         }
+[P2499]     }
+[P2500] }
+[P2501] 
+[P2502] 代码：三条决议共用一个分类。召唤只对领袖写一句，成员由阵营机制带入；并入用数组快照，避免遍历中途阵营解散。
+[P2503] 8.15.3　为什么是目标式决议
+[P2504] 决议不能在运行时新建，「期间有新阵营诞生」只有两条路：把每个 tag 都预生成一份（8.14 的做法，87 国乘五条决议），或者让决议自己去找目标。本节用后者：target_trigger 在打开分类的那一刻对每个国家求值，is_faction_leader 为真的国家自动出现在列表里——昨天刚成立的阵营今天就能被邀请，不需要重跑生成器。
+[P2505] 还有一个附带的好处：列表是实时求值的，刚被并入的阵营会自动从名单上消失，因为它的领袖已经不是领袖了。换成生成器就得靠 available 里的旗标手动挡，而旗标这种东西，永远会漏一个。
+[P2506] 代价是接口比 8.14 生疏。target_trigger 与 target_root_trigger 在 1.17.3 的决议定义里是否可用，见 8.15.5；退路已经写好了——按 8.14 的生成器逐 tag 吐一遍，逻辑一行不改，只是决议从三条变成 87 国逐 tag 各一份（共 435 条）。
+[P2507] 8.15.4　加入之后：三种身份与继承顺序
+[P2508] 邀请制成员不是傀儡，也不是普通盟友，它是本章的第三种身份。三种身份拿的东西刻意不重叠：
+[P2509] 表：三种身份。它们会叠加，但只叠加不重复计费：傀儡本来就在阵营里，拿的是 8.11 那一套——所以同步脚本的第一条判据就是把傀儡排除。
+[P2510] 麻烦在继承。7.6 的阵营红利是在抵达极端档位那一刻一次性分发的，中途入伙的国家会漏掉——它加入的时候，分发早就完成了。所以本节要带一条同步脚本，挂在 on_monthly_POR 上，把「在阵营里、但不是傀儡、又没有这枚精神」的国家补一遍。用月度而不是即时钩子，是因为盟友也可能自己加进来（比如你把它拉进战争之后），即时钩子抓不全。
+[P2511] # common/scripted_effects/POR_prism_effects.txt（续）
+[P2512] POR_sevenfold_sync_members = {
+[P2513]     every_country = {
+[P2514]         limit = {
+[P2515]             is_in_faction_with = ROOT
+[P2516]             NOT = { is_subject_of = ROOT }
+[P2517]             NOT = { has_idea = POR_faction_intel_gift }
+[P2518]         }
+[P2519]         add_ideas = POR_faction_intel_gift
+[P2520]     }
+[P2521] }
+[P2522] 
+[P2523] # common/on_actions/POR_prism_on_actions.txt（续）
+[P2524] on_monthly_POR = {
+[P2525]     effect = {
+[P2526]         if = {
+[P2527]             limit = { has_country_flag = POR_sevenfold_terminus }
+[P2528]             POR_sevenfold_sync_members = yes
+[P2529]         }
+[P2530]     }
+[P2531] }
+[P2532] 
+[P2533] # common/opinion_modifiers/POR_prism_opinion.txt（续）
+[P2534] POR_sevenfold_court_opinion = {
+[P2535]     value = 15
+[P2536]     months = 24
+[P2537]     decay = 1
+[P2538] }
+[P2539] 
+[P2540] 代码：月度补挂。三个条件缺一不可——傀儡走 8.11 的另一套，重复挂就是双重收费。
+[P2541] 8.14 不用改：工厂共享的门槛写的是「不是傀儡」，新成员当天就够格签。8.11 也不会误伤：整编决议只认 is_subject_of，新成员是独立国，进不了那张名单。权力平衡是葡萄牙自己的条，成员拿不到档位本身，只拿到档位上分发的红利——这一点 7.6 已经定死了，8.15 不越权。
+[P2542] 真正要小心的是并入的时机。引擎会让加入阵营的国家立刻进入阵营正在打的仗，所以战争中拉人，等于替对方决定去送死。并入的最佳时点是开战前：那一刻你没有战争状态，搬过来的人只继承你的和平，不继承你的敌人。
+[P2543] 8.15.5　接口与风险
+[P2544] target_trigger 与 target_root_trigger：1.17.3 的决议定义是否认这两个字段。不认就退回 8.14 的生成器写法，每条决议逐 tag 一份，逻辑不变、决议按 87 国逐 tag 生成。
+[P2545] add_to_war 的参数：targeted_alliance 与 enemy 是否接受 scope 引用（scope:foe）。只认 tag 的话，多线战争里只能对主敌写死，次要敌人会漏。
+[P2546] leave_faction 与 add_to_faction：前者能不能对阵营领袖用、后者能不能把刚退出的国家立刻拉进来。不行就改两段式：先全员踢出，隔一天再拉，中间用旗标挡住。
+[P2547] 阵营模板的可迁移性：can_leader_join_other_factions 是对方阵营模板的字段，引擎没有触发器能读它。对方模板写 no 的时候，300 点会白花——生成器里维护一份可迁移模板的白名单，或者在决议文案上把风险写死。
+[P2548] 强度是本节最大的风险。把一个大阵营整体搬过来，等于一次不用打仗的吞并，300 点在这个尺度上很便宜。所以三个限制必须同时在场：评价必须是 100（不是 99）、每个目标只能并一次（旗标挡住）、并入必须发生在开战前（引擎行为，不是本方案加的）。少任何一个，这条国策就会变成「用 300 点买一个阵营」的作弊按钮。
+[P2549] 
+[P2550] 第九章　AI 国家运营：把同一套规则交给机器
+[P2551] 前面八章默认了一件事：坐在葡萄牙位置上的是一个会读文档的人。但 PVP 房里总有人不玩葡萄牙——葡萄牙由 AI 托管，或者你在做单机测试、做多人混战、做观察局。这一章要解决的就是这件事：让 AI 葡萄牙在同一套规则下做出「像走过这条路」的决策，而不是拿到一堆它不会用的加成。本章只谈 AI 怎么运营，不谈人类对局的打法——后者在第十章。
+[P2552] 
+[P2553] 9.1　AI 面对的三个缺口
+[P2554] 人在这条线上的行为可以拆成三件事，AI 三件都缺。
+[P2555] 8.14　工厂共享协定（v0.10.4 实装口径）
+[P2556] 8.14 由国策 POR_prism_factory_sharing（cost 5，前置 POR_prism_crossroads，完成写 POR_factory_sharing_ready）解锁决议分类 POR_prism_sharing；v0.10.2 的国策描述补明「该国策解锁一个决议『向<目标国>开启渗透窗口』」。唯一真源是 prism_protocol_code/src/sharing.py（构建时自动同步到 mod/tools/gen_pact_sharing.py），它读取当前安装游戏的 country_tags、history/countries 与 history/states，只为 1936 年有工业数据的 87 个非 POR 国家输出 5 条决议与 6 枚精神：435 条决议、522 枚精神、2054 个本地化键（1916 行 yml），数据表 documentation/POR_pact_factories.csv 共 87 行。v0.9.1 起从 438 tag 收缩到 87 国，是加载慢与卡顿的性能应对；规则与数值一律未改，详见本节末尾的实装变更说明。
+[P2557] 整条链与文档初版最大的差别：① 取消全局「两份封顶」（POR_pact_count 限制已移除），改为 120 天冷却可循环续签；② 收益不再走离岸工厂 add_offsite_building，改为挂在葡萄牙身上的 120 天定时精神，普通 modifier 内的 donations（Flat 座数）；③ 工厂共享与傀儡化拆成两条并列路径，互不阻塞；④ 换政府同意识形态自动隐藏，去掉 fire_only_once；⑤ 反间谍、代偿等数值按 v0.7.0 / v0.9.0 口径固定。
+[P2558] 表：两条路径与四/五条决议（按 ENG 举例）
+[P2559] ① 开窗 POR_share_<TAG> | 50 政治点，days_remove = 365 / days_re_enable = 365 | visible: country_exists；available: NOT is_subject_of ROOT + has_opinion > 39 | modifier: operation_outcome +0.25、operation_cost −0.20 | ai_will_do base = 0
+[P2560] ② 换政府 POR_flip_<TAG> | 75 政治点，无 fire_only_once | visible: country_exists + has_decision POR_share + NOT (<TAG> = has_government = ROOT)；available 另加 network_strength = { target = <TAG> value > 49 } + NOT is_subject_of + NOT has_government = ROOT | 效果：<TAG> = { set_politics = { ruling_party = ROOT elections_allowed = no } } | 对方与葡萄牙同意识形态时不显示（自动跳过），若之后改变意识形态可重新出现
+[P2561] 路一 · 续签循环 POR_pact_fixed_<TAG> / POR_pact_ratio_<TAG> | 25 / 50 政治点，均 days_re_enable = 120，无全局份数上限 | 定额门槛：关系 > 59、目标总工厂 > 39；比例门槛：关系 > 79 | 均要求 has_decision POR_share + NOT is_subject_of ROOT；首签/续签用 has_variable = POR_pactn_<TAG> 判定，完成后 set_variable = { POR_pactn_<TAG> = 1 }
+[P2562] 路二 · 直接傀儡化 POR_puppet_<TAG> | 100 政治点 | 窗口开启 + 非傀儡 + has_government = ROOT + is_major = no + is_in_faction = no + has_war = no + threat > 0.49 + network_strength target > 69 + has_opinion > 79 + check_variable POR_puppet_count < 3 | 效果：set_autonomy = { target = <TAG> autonomy_state = autonomy_puppet } + add_to_variable POR_puppet_count = 1 | 不再要求「与该国签满 2 份」
+[P2563] 
+[P2564] 8.14.1　代码骨架（v0.10.2 沿用 v0.9.0 规则）
+[P2565] # common/decisions/PRISM_sharing_decisions.txt（生成器逐 tag 输出）
+[P2566] POR_share_ENG = { icon = generic_intelligence_operation  cost = 50  days_remove = 365  days_re_enable = 365
+[P2567]     visible = { country_exists = ENG }
+[P2568]     available = { NOT = { ENG = { is_subject_of = ROOT } }  ENG = { has_opinion = { target = ROOT value > 39 } } }
+[P2569]     modifier = { operation_outcome = 0.25  operation_cost = -0.20 }  ai_will_do = { base = 0 } }
+[P2570] 
+[P2571] POR_flip_ENG = { icon = generic_political_discourse  cost = 75
+[P2572]     visible = { country_exists = ENG  has_decision = POR_share_ENG  NOT = { ENG = { has_government = ROOT } } }
+[P2573]     available = { has_decision = POR_share_ENG  network_strength = { target = ENG value > 49 }
+[P2574]                   NOT = { ENG = { is_subject_of = ROOT } }  NOT = { ENG = { has_government = ROOT } } }
+[P2575]     complete_effect = { ENG = { set_politics = { ruling_party = ROOT  elections_allowed = no } } }  ai_will_do = { base = 0 } }
+[P2576] 
+[P2577] POR_pact_fixed_ENG = { icon = generic_construction  cost = 25  days_re_enable = 120
+[P2578]     visible = { country_exists = ENG  has_decision = POR_share_ENG }
+[P2579]     available = { has_decision = POR_share_ENG  NOT = { ENG = { is_subject_of = ROOT } }
+[P2580]                   ENG = { has_opinion = { target = ROOT value > 59 } }  ENG = { num_of_factories > 39 } }
+[P2581]     complete_effect = {
+[P2582]         if = { limit = { has_variable = POR_pactn_ENG }  ENG = { add_ideas = POR_pact_ENG_fixed_2 } }
+[P2583]         else = { ENG = { add_ideas = POR_pact_ENG_fixed_1 } }
+[P2584]         add_timed_idea = { idea = POR_gain_ENG_fixed days = 120 }
+[P2585]         set_variable = { POR_pactn_ENG = 1 } }
+[P2586]     ai_will_do = { base = 0 } }
+[P2587] 
+[P2588] POR_pact_ratio_ENG = { icon = generic_industry  cost = 50  days_re_enable = 120
+[P2589]     visible = { country_exists = ENG  has_decision = POR_share_ENG }
+[P2590]     available = { has_decision = POR_share_ENG  NOT = { ENG = { is_subject_of = ROOT } }
+[P2591]                   ENG = { has_opinion = { target = ROOT value > 79 } } }
+[P2592]     complete_effect = {
+[P2593]         if = { limit = { has_variable = POR_pactn_ENG }  add_timed_idea = { idea = POR_gain_ENG_ratio_2 days = 120 } }
+[P2594]         else = { add_timed_idea = { idea = POR_gain_ENG_ratio_1 days = 120 } }
+[P2595]         add_ideas = POR_pact_ENG_ratio_1
+[P2596]         set_variable = { POR_pactn_ENG = 1 } }
+[P2597]     ai_will_do = { base = 0 } }
+[P2598] 
+[P2599] POR_puppet_ENG = { icon = generic_form_nation  cost = 100
+[P2600]     visible = { country_exists = ENG  has_decision = POR_share_ENG }
+[P2601]     available = { has_decision = POR_share_ENG  NOT = { ENG = { is_subject_of = ROOT } }
+[P2602]                   ENG = { has_government = ROOT }  ENG = { is_major = no }  ENG = { is_in_faction = no }
+[P2603]                   ENG = { has_war = no }  threat > 0.49  network_strength = { target = ENG value > 69 }
+[P2604]                   ENG = { has_opinion = { target = ROOT value > 79 } }  check_variable = { POR_puppet_count < 3 } }
+[P2605]     complete_effect = { set_autonomy = { target = ENG autonomy_state = autonomy_puppet }
+[P2606]                         add_to_variable = { POR_puppet_count = 1 } }  ai_will_do = { base = 0 } }
+[P2607] 
+[P2608] 8.14.2　定额与比例：两条结算通道（ donations 为 Flat 座数）
+[P2609] 量纲已核实：industrial_factory_donations / military_factory_donations / dockyard_donations 是 Flat 工厂座数，不是百分比。因此 v0.8.0 起把收益改为挂在葡萄牙身上的 120 天定时精神，普通 modifier 内写捐赠座数；120 天后失效，每 120 天可续签刷新，不叠加永久离岸工厂。
+[P2610] 定额档 POR_gain_<TAG>_fixed：民用 +1、军用 +1、船坞 +1，120 天。对方代偿按逐国计数分档挂在目标国身上（普通 modifier）：第一份 POR_pact_<TAG>_fixed_1 为 industrial_capacity_factory = −0.05 + production_speed_buildings_factor = −0.05；第二份起 POR_pact_<TAG>_fixed_2 只挂 stability_factor = −0.10（不再叠加产出/建造惩罚）。
+[P2611] 比例档：POR_gain_<TAG>_ratio_1 按目标国 1936 开局工业的第一份份额折算成整数座数；POR_gain_<TAG>_ratio_2 按第二份份额折算。v0.9.0 份额（较初版 35%/65%/25% 与 21%/39%/15% 两度下调）：第一份 民用 10% / 军用 20% / 船坞 8%（floor）；第二份 6% / 12% / 5%（floor）。无 1936 工业基数的 tag 兜底：第一份 2 / 3 / 0，第二份 1 / 1 / 0。永久贸易优惠 POR_pact_<TAG>_ratio_1 只保留 targeted_modifier 的 extra_trade_to_target_factor = 0.75（引擎支持的 against 类修正）。
+[P2612] 表：两档的数值与分野
+[P2613] 档位 | 民用 / 军用 / 船坞（120 天捐赠工厂） | 目标国代偿
+[P2614] 定额 第一份 | 1 / 1 / 1 | 工业产出 −5%、建造速度 −5%
+[P2615] 定额 第二份起 | 1 / 1 / 1 | 稳定度 −10%（不叠加产出/建造惩罚）
+[P2616] 比例 第一份 | 1936 工业的 10% / 20% / 8%（整数折算），另加额外贸易 +75% | 无
+[P2617] 比例 第二份起 | 1936 工业的 6% / 12% / 5%（整数折算） | 无
+[P2618] 示例：GER（35 / 28 / 10）第一份 3 / 5 / 0，第二份 2 / 3 / 0；ENG（32 / 14 / 19）第一份 3 / 2 / 1，第二份 1 / 1 / 0；USA（129 / 10 / 22）第一份 12 / 2 / 1，第二份 7 / 1 / 1。与 v0.7.0 的 15%/30%/10% 与 9%/18%/6% 相比进一步下调；所有座数按目标国 1936 工业一次性写死，不随对方后续工业增长变化。
+[P2619] 8.14.3　生成器：87 国 · 每 tag 五条决议六枚精神
+[P2620] 目标 tag 共 87 个（1936 年有工业数据的国家，排除 POR；动态 tag D01~D99 与无工业微型国已剔除）。生成器输出五条决议：POR_share_<TAG>、POR_flip_<TAG>、POR_puppet_<TAG>、POR_pact_fixed_<TAG>、POR_pact_ratio_<TAG>；六枚精神：POR_gain_<TAG>_fixed、POR_gain_<TAG>_ratio_1、POR_gain_<TAG>_ratio_2（挂在葡萄牙，普通 modifier 的 donations）、POR_pact_<TAG>_ratio_1（targeted_modifier 的 extra_trade_to_target_factor）、POR_pact_<TAG>_fixed_1 与 POR_pact_<TAG>_fixed_2（挂在目标国，普通 modifier 的代偿）。本地化与主表同步生成；构建入口为 python -m prism_protocol_code.src.build，构建时自动把生成器同步到 mod/tools/gen_pact_sharing.py，再由 src/audit.py 对 881 modifier / 597 trigger / 554 effect / 2417 个 VNR 键与原版、VNR 的 scripted_effects 做全量校验。经验：性能收缩必须以最新主线生成器为基线，不能从旧版生成器裁 tag，否则会把 v0.9.0 的规则回退成 v0.7.0（v0.9.2 已修复）。
+[P2621] 8.14.4　已核实的关键接口
+[P2622]  donations 字段量纲：Flat 座数，已按 1936 工业整数折算；普通 modifier 挂在葡萄牙生效，不再写进 targeted_modifier。
+[P2623]  extra_trade_to_target_factor：属 against 类修正，targeted_modifier 可承载，保留在 POR_pact_<TAG>_ratio_1 内；普通国家修正（代偿与 donations）一律不写 targeted_modifier。
+[P2624]  改变意识形态：ruling_party = ROOT + elections_allowed = no 在 set_politics 内实测可用；同意识形态隐藏用 NOT = { <TAG> = { has_government = ROOT } } 双写 visible / available，去掉 fire_only_once 后可随政体变动重现。
+[P2625]  定时收益与变量：add_timed_idea = { idea = POR_gain_<TAG>_* days = 120 } 到期自动摘除；首签/续签用 has_variable = POR_pactn_<TAG> 判定并 set_variable，避免未初始化变量比较；POR_puppet_count 在根国策完成时初始化为 0。
+[P2626] 8.14.5　风险与护栏
+[P2627]  续签循环不封顶，但每次都要重新支付 25 / 50 政治点且受 120 天冷却约束，120 天收益与冷却对齐，不会叠加成永久存量。
+[P2628]  定额与比例不互斥，可在同一目标上分别循环；两条路都不阻塞「直接傀儡化」，玩家可按需选择先榨取产能还是先收傀儡。
+[P2629]  关系门槛：定额 60（> 59）、比例 80（> 79），在 PVP 中仍偏高，界面文案已写明原因。
+[P2630]  8.13 与 8.14 抢的是国策排期与政治点预算，而非同一笔钱：十字路口一轮 150~200 点，单次签约 25~50 点。
+[P2631] 附：v0.9.1 → v0.10.2 实装变更与性能收缩（8.14 补充）
+[P2632] v0.9.1（性能收缩）：工厂共享生成器只保留 1936 年有工业数据的 87 国，剔除 D01~D99 动态 tag 与无工业微型国；生成物由约 3.5 MB 降到 636 KB（−82%），zip 由 611 KB 降到 477 KB，规则与数值未改。同期排查确认 error.log 的 125189 行里 122883 行是原版 AI deploy_air_wing_command 刷屏，PRISM 报错 0 条，同意识形态隐藏用的 NOT = { has_government = ROOT } 不是卡顿与闪退的根因。
+[P2633] v0.9.2（签约封顶 bug 修复）：与第一个国家签满两份后，其他国家签约条件满足也不生效。根因是 v0.9.1 收缩时误用了旧版 v0.7.0 生成器（POR_pact_count < 2 全局两份封顶 + 离岸工厂 + 15/30/10 比例），把 v0.9.0 的生成物覆盖回退了。修复办法是把 v0.9.0 正确规则（无全局封顶、has_variable / set_variable POR_pactn_<TAG>、120 天 donations 收益精神、10/20/8 与 6/12/5）与 87 国收缩合并，重建为 435 决议 / 522 精神 / 2054 个本地化键。
+[P2634] v0.10.0（接口与构建链重构）：以 HOI4 Wiki Modding、1.20.2.1 官方 documentation（881 modifier / 597 trigger / 554 effect）与 VNR v3.6 的 Modding_Tutorial.md、Guide.md、VNR_naval_defines.lua 为基准审计，v0.9.2 未知接口键 0、图标 / 本地化 / 括号全合法；重构主要是架构与基线对齐，玩法数值不变。单片脚本拆为 prism_protocol_code/src/ 模块化包，构建入口统一，并在构建时自动同步 mod/tools/gen_pact_sharing.py，从机制上杜绝旧生成器回退；国策树基线同步为 12 月 26 日更新的 1.20.2.1 原版 portugal.txt。
+[P2635] v0.10.1（启动窗口奖励）与 v0.10.2（端点减负）分别见 8.2 与 3.6.1；v0.10.2 另在 POR_prism_factory_sharing_desc 补充「解锁一个决议『向<目标国>开启渗透窗口』」，使国策描述与实际解锁的分类一致。
+[P2636] 交付与同步：每个 mod 版本都打包为「Prism Protocol-棱镜协议 v<版本号>.zip」留在工作空间，并同步 workshop/workshop_desc_zh/en/pt.txt 与 workshop_title_tags.txt；本版对应设计文档 v2.18。
+[P2637] 8.14.6　促使目标国释放可释放 tag（v0.10.4 新增）
+[P2638] 保留既有 POR_puppet_<TAG> 直接傀儡机制；但渗透大国时直接傀儡原 tag 收益有限，因此新增一条「释放」路径：让被渗透的目标国 <FROM> 逐个释放其拥有核心州的可释放 tag <TAG>，释放出的 <TAG> 自动成为 <FROM> 的傀儡（原 tag 控制者的傀儡状态）。之后即可对 <TAG> 走既有渗透链（开窗 → 换政府 → POR_puppet_<TAG>），把宗主改为葡萄牙。
+[P2639] 决议 POR_release_<FROM>_<TAG> 共 281 条，由 1936 历史州 owner + add_core_of 与有首都定义的真实 tag 取交集推导，覆盖 50 个有可释放核心的目标国。每次仅释放一个 tag：每条决议 fire_only_once = yes 并在葡萄牙身上写 POR_released_<FROM>_<TAG> 旗标，visible / available 均要求 NOT = { country_exists = <TAG> }。
+[P2640] 条件门槛严格介于工厂协定与直接傀儡之间：75 政治点（高于定额 25 / 比例 50，低于傀儡 100）；要求对 <FROM> 渗透窗口开启、关系 > 79、全国情报网 > 59、<FROM> 未处于战争、<FROM> 不是葡萄牙傀儡（均低于直接傀儡的同意识形态、非主要国家、无阵营、threat > 0.49、情报网 > 69、全国傀儡 < 3）；比工厂协定多出情报网 > 59 与更高政治点。
+[P2641] 效果在 <FROM> 作用域执行 release = <TAG>（1.20.2.1 effects_documentation.md：releases specified country as a puppet using your owned states，与原版 INS 释放婆罗洲傀儡同语法），随后 set_country_flag 记录已释放。本地化 POR_release_<FROM>_<TAG> 与 _desc 共 562 条同步生成；8.14 决议总数 435 → 716 条，本地化 2055 → 2617 条。
+[P2642] 
+[P2643] 入口。人的第一步是尽早建好情报机构、走完「间谍之都」点亮「棱镜协议」国策并点启动决议；AI 的第一步是排期。原版 AI 的机构建设由 agency_ai_base_num_factories_factor 一类策略驱动，它不会为一条隐藏分支去抢国策排期——等它排到这一项，窗口虽然没关，但先手已经没了。
+[P2644] 记忆。人会在开局就想好「这局我打长矛」；AI 每次推条都是一次独立评分，没有路线记忆。结果是一条在 −0.3 与 +0.3 之间来回摆的曲线，而所有装备修正都挂在档位上——摆一次，生产线乱一次。
+[P2645] 表达。人推到极端档后会去改轻坦设计、改编制、把工厂切到对应装备；AI 推到极端档后，仍然按原版模板造步兵和少量中坦。+20% 突破对它没有意义，因为它没有装甲师。
+[P2646] 结论：AI 适配不是加数值，是补三个机制位——入口、记忆、表达。下面三节一一对应，最后两节讲写法与验收。每一节的原则都只有一条：AI 与人类共用同一套规则，只在「怎么提交」上不同。
+[P2647] 
+[P2648] 9.2　入口：把「按键」换成脚本
+[P2649] 第一条原则：不要为 AI 放宽窗口。「完成国策棱镜协议（间谍之都 + 机构 + 萨拉查）+ 启动决议」是这条线的身份，给 AI 更宽的条件，等于承认它和人类不在答同一道题。正确做法是给它一只脚本化的手，让它也能在国策完成、条件满足时按下启动决议。
+[P2650] 
+[P2651] # common/on_actions/POR_prism_on_actions.txt
+[P2652] on_startup = {
+[P2653]         effect = {
+[P2654]                 POR = {
+[P2655]                         if = {
+[P2656]                                 limit = {
+[P2657]                                         is_ai = yes
+[P2658]                                         has_dlc = "La Resistance"
+[P2659]                                 }
+[P2660]                                 create_intelligence_agency = {
+[P2661]                                         name = "PVDE"
+[P2662]                                         icon = GFX_intelligence_agency_logo_POR_prism
+[P2663]                                 }
+[P2664]                                 add_timed_idea = {
+[P2665]                                         idea = POR_ai_agency_overhead
+[P2666]                                         days = 30
+[P2667]                                 }
+[P2668]                         }
+[P2669]                 }
+[P2670]         }
+[P2671] }
+[P2672] 代码：开局脚本。只在 AI 且装了 La Resistance 时执行；人类局完全不走这段。
+[P2673] 依据都在原版里。create_intelligence_agency 是效果而非决议（common/national_focus/afghanistan.txt:1914 按政体给名字与图标，common/decisions/ITA.txt:4860 用 = yes 简写）；on_startup 支持直接写国家作用域，common/on_actions/00_on_actions.txt:1582 就是 GER = { ... } 的写法。图标在 interface/POR_prism_icons.gfx 内自定义，不要借用原版国家的机构图标。
+[P2674] 机构不能白送。人类为它付的是 5 座民工厂 × 30 天（AGENCY_CREATION_FACTORIES 与 AGENCY_CREATION_DAYS）。AI 用一枚 30 天的定时精神模拟这笔支出：
+[P2675] 
+[P2676] # common/ideas/POR_prism_ideas.txt
+[P2677] POR_ai_agency_overhead = {
+[P2678]         allowed = { always = yes }
+[P2679]         removal_cost = -1
+[P2680]         cancel = { is_ai = no }
+[P2681]         modifier = {
+[P2682]                 production_speed_buildings_factor = -0.25
+[P2683]         }
+[P2684] }
+[P2685] 代码：对价精神。−0.25 的建造速度约等于 20 座民工厂里抽走 5 座一个月；cancel = { is_ai = no } 保证人类接管时它自动消失。
+[P2686] 为什么必须付：如果 AI 白拿机构，它在这局的开局节奏就比人类快一个月，而这条线的全部张力都来自那一个月。对价不需要精确到工厂数，但要大到「值得在日志里看一眼」。
+[P2687] 顺序是：机构 → 启动决议 → 国策。启动决议加一句 ai_will_do = { base = 500 }，保证国策完成后、条件满足的第一次每日检查就触发（当前 mod 仍将 ai_will_do 设为 base = 0，AI 不走这条线）。决议仍然是唯一入口，人机共用同一条链——这是「人机同效」的最低要求，也是后面所有 AI 行为的合法性来源。
+[P2688] 
+[P2689] 9.3　记忆：路线锁定与开局计划
+[P2690] AI 需要一条「我这局走哪边」的记忆。最省事的实现是两个旗帜加一条单向棘轮，写在推条决议的 complete_effect 末尾。
+[P2691] 
+[P2692] # common/scripted_effects/POR_prism_effects.txt
+[P2693] POR_prism_lock_ai_route = {
+[P2694]         if = {
+[P2695]                 limit = { is_ai = yes }
+[P2696]                 if = {
+[P2697]                         limit = {
+[P2698]                                 power_balance_value = {
+[P2699]                                         id = POR_spear_vs_shield
+[P2700]                                         value < -0.30
+[P2701]                                 }
+[P2702]                                 NOT = { has_country_flag = POR_ai_shield_path }
+[P2703]                         }
+[P2704]                         set_country_flag = POR_ai_spear_path
+[P2705]                 }
+[P2706]                 else_if = {
+[P2707]                         limit = {
+[P2708]                                 power_balance_value = {
+[P2709]                                         id = POR_spear_vs_shield
+[P2710]                                         value > 0.30
+[P2711]                                 }
+[P2712]                                 NOT = { has_country_flag = POR_ai_spear_path }
+[P2713]                         }
+[P2714]                         set_country_flag = POR_ai_shield_path
+[P2715]                 }
+[P2716]         }
+[P2717] }
+[P2718] 代码：路线锁定。只对 is_ai = yes 写旗；人类永远不受影响。
+[P2719] 一旦写入一侧，另一侧所有推条决议的 ai_will_do 里加 factor = 0（见 9.4）。这不是给 AI 特权，是给它一个人类天然拥有的东西——意图。缺了它，AI 会把平衡条当成一根需要不断找平的秤杆，而这条线的全部设计都假设玩家会押注。
+[P2720] 旗帜解决中局，开局还要解决「先点什么」。原版 ai_strategy_plans 就是干这个的：一份计划带一张 ai_national_focuses 顺序表，AI 按表点国策，而不是按通用权重随机点。
+[P2721] 
+[P2722] # common/ai_strategy_plans/POR_prism_plans.txt
+[P2723] POR_prism_shield_plan = {
+[P2724]         name = "Portugal Prism Shield Plan"
+[P2725]         desc = ""
+[P2726] 
+[P2727]         allowed = { original_tag = POR }
+[P2728] 
+[P2729]         enable = {
+[P2730]                 threat > 0.30
+[P2731]                 NOT = { has_country_flag = POR_prism_no_ai_plan }
+[P2732]         }
+[P2733]         abort = { is_subject = yes }
+[P2734] 
+[P2735]         ai_national_focuses = {
+[P2736] POR_prism_protocol
+[P2737] POR_prism_wiped_clean
+[P2738] POR_prism_defence_white_paper
+[P2739] POR_prism_civil_to_military
+[P2740] POR_prism_fortress_doctrine
+[P2741] POR_prism_defence_in_depth
+[P2742] POR_prism_nation_in_arms
+[P2743] POR_prism_neutral_charter
+[P2744] POR_prism_strategic_assessment
+[P2745] POR_prism_route_choice
+[P2746]         }
+[P2747] 
+[P2748]         weight = {
+[P2749]                 factor = 2.0
+[P2750]                 modifier = {
+[P2751]                         factor = 2.0
+[P2752]                         threat > 0.50
+[P2753]                 }
+[P2754]         }
+[P2755] }
+[P2756] 代码：盾牌路线计划的开头。长矛计划同构，enable 换成 threat <= 0.30，国策表换成左分支。
+[P2757] 没有计划表，AI 很容易在「国防白皮书」之前跑去点工业或陆军学说；等它回头，装备分流的生效时点已经错过。计划表的第二个作用是让推条与国策同步：左右分支的国策自带 −0.10 ~ −0.20 的推条，AI 只要按表点，就能自然走到极端档，不必依赖决议。
+[P2758] 一个时序上的硬约束：enable 里不要写 power_balance_value。计划在开局就要选定，那时平衡条还不存在——BOP 要等国策里的 set_power_balance 才激活（8.8）。MD 用全局旗与游戏规则选计划，本方案用威胁程度与是否历史国策选，两者都不依赖 BOP，原因就在这里。
+[P2759] 
+[P2760] 9.4　推条：让 AI 读懂平衡条
+[P2761] 原始设计中局之后 AI 靠决议微调档位，写法与 MD 的第九条决议同构；但当前 mod v0.10.3 中 POR_prism_push_left / right 的 ai_will_do 都是 base = 0（AI 不走棱镜协议），以下 ai_will_do 片段保留为设计提案：ai_will_do 里用 power_balance_value 判断「当前在哪一档」，再叠加战略触发器。
+[P2762] 
+[P2763] # 长矛侧推条（decision 的 ai_will_do 片段）
+[P2764] ai_will_do = {
+[P2765]         base = 8
+[P2766]         modifier = {
+[P2767]                 add = 30
+[P2768]                 POR_ai_spear_path = yes
+[P2769]         }
+[P2770]         modifier = {
+[P2771]                 factor = 0
+[P2772]                 POR_ai_shield_path = yes
+[P2773]         }
+[P2774]         modifier = {
+[P2775]                 factor = 0
+[P2776]                 power_balance_value = {
+[P2777]                         id = POR_spear_vs_shield
+[P2778]                         value < -0.60
+[P2779]                 }
+[P2780]         }
+[P2781]         # 邻国混战 = 机会窗口；本土尚未被卷入
+[P2782]         modifier = {
+[P2783]                 add = 25
+[P2784]                 POR_ai_spear_path = yes
+[P2785]                 any_neighbor_country = { has_war = yes }
+[P2786]         }
+[P2787]         modifier = {
+[P2788]                 add = 15
+[P2789]                 has_war = yes
+[P2790]         }
+[P2791]         # 威胁已高但还没押注：先别急着往左推
+[P2792]         modifier = {
+[P2793]                 factor = 0.5
+[P2794]                 threat > 0.50
+[P2795]                 NOT = { POR_ai_spear_path = yes }
+[P2796]         }
+[P2797] }
+[P2798] 
+[P2799] # 盾牌侧推条：镜像，阈值取反，威胁加权为正
+[P2800] ai_will_do = {
+[P2801]         base = 8
+[P2802]         modifier = {
+[P2803]                 add = 30
+[P2804]                 POR_ai_shield_path = yes
+[P2805]         }
+[P2806]         modifier = {
+[P2807]                 factor = 0
+[P2808]                 POR_ai_spear_path = yes
+[P2809]         }
+[P2810]         modifier = {
+[P2811]                 factor = 0
+[P2812]                 power_balance_value = {
+[P2813]                         id = POR_spear_vs_shield
+[P2814]                         value > 0.60
+[P2815]                 }
+[P2816]         }
+[P2817]         modifier = {
+[P2818]                 add = 35
+[P2819]                 POR_prism_hard_threat = yes
+[P2820]         }
+[P2821]         modifier = {
+[P2822]                 add = 15
+[P2823]                 has_war = yes
+[P2824]         }
+[P2825] }
+[P2826] 代码：两条推条决议的 AI 权重。威胁对两侧的符号相反——这正是「长矛趁乱、盾牌避险」在权重上的写法。
+[P2827] 四个要点。
+[P2828] 阈值分工：温和档（±0.1 ~ 0.4）交给国策，AI 不用决议推；强势档（±0.4 ~ 0.7）和平时期也推；极端档（≥0.7）只在开战或局势真的紧张时推——长矛侧看邻国是否开战，盾牌侧看硬威胁是否成立。这对应人类「先观察、再押注」的节奏。
+[P2829] 反向权重必须低于正向：有路线旗时同向 +30、反向直接 factor = 0；没有路线旗时 base 只有 8，避免 AI 在意图未明时乱推。既是 1.4 的摩擦，也是防抖动。
+[P2830] power_balance_value 是原版触发器，可用在决议的 ai_will_do、国策的 available、脚本触发器里；MD 的 JAP_chinese_agression_five（common/decisions/05_japan.txt:1214）就是范例。
+[P2831] 不要在 ai_will_do 里堆条件。AI 权重由 base、add、factor 三段组成，条件写多了容易互相覆盖；把复杂判断打包成一个脚本触发器，决议只引用它。
+[P2832] MD 的 JAP_article_nine_hard_threat 值得抄：它把「有战争 / threat > 0.60 / 中国侵略度 > 13 / 朝鲜核试验 / 苏联结盟」打包成一个触发器，六条决议共用。本方案也应该有一个 POR_prism_hard_threat，把「本土被威胁 / 邻国开战 / 盟友被攻击」打包，避免每条决议各写一遍。
+[P2833] 
+[P2834] # common/scripted_triggers/POR_prism_triggers.txt
+[P2835] POR_prism_hard_threat = {
+[P2836]         OR = {
+[P2837]                 has_war = yes
+[P2838]                 threat > 0.50
+[P2839]                 any_neighbor_country = { has_war = yes }
+[P2840]                 any_allied_country = { has_war = yes }
+[P2841]         }
+[P2842] }
+[P2843] 代码：硬威胁触发器。两侧决议都引用它，改一处即可全局生效。
+[P2844] 
+[P2845] 9.5　表达：装备、编制、生产三层对齐
+[P2846] AI 拿到档位之后，还要有人告诉它造什么、编什么、投多少工厂。这是三件事，分别对应三个文件。
+[P2847] 
+[P2848] 表：三层各管一件事。三层必须用同一个阈值（±0.2），否则会出现「有长矛坦克模板、没有长矛产能」的错配。
+[P2849] 设计层用 priority 的 modifier 分流，而不是删模板：
+[P2850] 
+[P2851] # common/ai_equipment/POR_tank.txt
+[P2852] por_spear_light_tank = {
+[P2853]         category = land
+[P2854]         available_for = { POR }
+[P2855]         roles = { land_light_tank }
+[P2856] 
+[P2857]         priority = {
+[P2858]                 factor = 1
+[P2859]                 modifier = {
+[P2860]                         factor = 200
+[P2861]                         power_balance_value = {
+[P2862]                                 id = POR_spear_vs_shield
+[P2863]                                 value < -0.20
+[P2864]                         }
+[P2865]                 }
+[P2866]                 modifier = {
+[P2867]                         factor = 0
+[P2868]                         power_balance_value = {
+[P2869]                                 id = POR_spear_vs_shield
+[P2870]                                 value > 0.10
+[P2871]                         }
+[P2872]                 }
+[P2873]         }
+[P2874] 
+[P2875]         por_spear_light_tank_1936 = {
+[P2876]                 priority = { factor = 10 }
+[P2877]                 target_variant = {
+[P2878]                         match_value = 1000
+[P2879]                         type = light_tank_chassis_1
+[P2880]                         modules = {
+[P2881]                                 main_armament_slot = tank_high_velocity_cannon
+[P2882]                                 turret_type_slot = tank_light_two_man_tank_turret
+[P2883]                                 suspension_type_slot = tank_bogie_suspension
+[P2884]                                 armor_type_slot = tank_welded_armor
+[P2885]                                 engine_type_slot = tank_gasoline_engine
+[P2886]                                 special_type_slot_1 = tank_radio_module
+[P2887]                                 special_type_slot_2 = empty
+[P2888]                                 special_type_slot_3 = empty
+[P2889]                                 special_type_slot_4 = empty
+[P2890]                         }
+[P2891]                 }
+[P2892]         }
+[P2893] }
+[P2894] 代码：长矛侧轻坦模板。module 名按原版 1.17 的 ai_equipment 写法；factor = 0 而不是删模板——删掉之后 AI 会退回默认设计，照样造车。
+[P2895] 一个只有本 mod 能做的修正：葡萄牙自己的模板里绝不能带副炮塔。原版 common/ai_equipment/ 下 9 个模板把副炮塔写死在设计里（4.5），惩罚加重后它们会造出「花大钱买减速」的坦克；别人的 AI 我们改不动，但 POR 的模板是自己写的，不写就没有这个问题。
+[P2896] 编制层用原版角色，不要新造角色：
+[P2897] 
+[P2898] # common/ai_templates/templates_POR.txt
+[P2899] POR_shield_line = {
+[P2900]         role = infantry
+[P2901]         available_for = { POR }
+[P2902] 
+[P2903]         upgrade_prio = {
+[P2904]                 base = 10
+[P2905]                 modifier = {
+[P2906]                         factor = 5
+[P2907]                         power_balance_value = {
+[P2908]                                 id = POR_spear_vs_shield
+[P2909]                                 value > 0.20
+[P2910]                         }
+[P2911]                 }
+[P2912]                 modifier = {
+[P2913]                         factor = 0.2
+[P2914]                         power_balance_value = {
+[P2915]                                 id = POR_spear_vs_shield
+[P2916]                                 value < -0.20
+[P2917]                         }
+[P2918]                 }
+[P2919]         }
+[P2920] 
+[P2921]         POR_line_9_1 = {
+[P2922]                 reinforce_prio = 1
+[P2923]                 target_template = {
+[P2924]                         support = {
+[P2925]                                 engineer = 1
+[P2926]                                 recon = 1
+[P2927]                                 anti_air = 1
+[P2928]                         }
+[P2929]                         regiments = {
+[P2930]                                 infantry = 9
+[P2931]                                 artillery_brigade = 1
+[P2932]                         }
+[P2933]                 }
+[P2934]         }
+[P2935] }
+[P2936] 代码：盾牌侧步兵角色。role 必须用原版角色，新角色会和 Expert AI 的角色表打架（9.7）。
+[P2937] upgrade_prio 决定「AI 愿不愿意花经验升级这条线」，不等于编制本身；编制内容写在同一份文件的 target_template 里，营的组成与支援连按两侧的兵种定位配，别照抄原版模板。
+[P2938] 生产层是三层里最容易被忽略的一层：
+[P2939] 
+[P2940] # common/ai_strategy/POR.txt
+[P2941] ai_strategy = {
+[P2942]         type = equipment_production_factor
+[P2943]         id = armor
+[P2944]         value = 20
+[P2945]         allowed = { original_tag = POR }
+[P2946]         enable = {
+[P2947]                 power_balance_value = {
+[P2948]                         id = POR_spear_vs_shield
+[P2949]                         value < -0.20
+[P2950]                 }
+[P2951]         }
+[P2952]         abort = {
+[P2953]                 power_balance_value = {
+[P2954]                         id = POR_spear_vs_shield
+[P2955]                         value > -0.10
+[P2956]                 }
+[P2957]         }
+[P2958] }
+[P2959] 
+[P2960] ai_strategy = {
+[P2961]         type = unit_ratio
+[P2962]         id = screen_ship
+[P2963]         value = 70
+[P2964]         allowed = { original_tag = POR }
+[P2965]         enable = { POR_ai_spear_path = yes }
+[P2966]         abort = { POR_ai_shield_path = yes }
+[P2967] }
+[P2968] 代码：生产层。equipment_production_factor 的 id 用装备类别（armor / infantry / artillery），unit_ratio 的 id 用舰种（screen_ship / capital_ship / carrier / submarine），取值是相对权重与百分比，不是乘数。
+[P2969] 三层的分工可以这样记：设计层决定「有没有」，编制层决定「用不用」，生产层决定「多不多」。只做前两层，AI 会造出几辆长矛坦克然后停产；只做第三层，AI 会把工厂堆在它并不会用的装备上。
+[P2970] 
+[P2971] 表：生产层的建议初值。舰队构成按 unit_ratio 的百分比写，四项相加为 100。
+[P2972] 
+[P2973] 9.6　人机同效：AI 专用修正的写法
+[P2974] 一条铁律：AI 不许吃隐藏加成。唯一允许的例外是「操作成本替代」——人用点击和排期完成的事，AI 用脚本完成，脚本必须补上等价代价（9.2 的对价精神就是这一条的实现）。
+[P2975] 写法上有一句现成的口诀：AI 专用精神用 cancel = { is_ai = no }。这是 VNR 的做法（common/ideas/vnr_ai.txt 的 vnr_mad 与 vnr_hard），精神挂在所有国家身上，人类一旦接管就自动取消。它比在每个效果里写 if = { limit = { is_ai = yes } } 干净，也不会漏。
+[P2976] BOP 档位里可以直接写 AI 修正。MD 在 JAP_article_nine 的 range 里就写了 ai_focus_defense_factor 与 ai_join_ally_desire_factor——这是让 AI 行为跟着档位变的最低成本接口，且对人类无效。本方案照此在盾牌侧强势档与长矛侧极端档各加一行：
+[P2977] 
+[P2978] # 盾牌侧强势档的 modifier 追加
+[P2979] ai_focus_defense_factor = 0.20
+[P2980] 
+[P2981] # 长矛侧极端档的 modifier 追加
+[P2982] ai_focus_aggressive_factor = 0.15
+[P2983] 代码：档位内的 AI 加权。只给正向，不做负向压制。
+[P2984] 为什么不给负向：ai_focus_aggressive_factor = −0.10 这类写法在现成文件里找不到先例，是否被钳制到 0 未知（列入附录 D）。要压制一侧，用对侧的正向加权实现，效果等价且安全——MD 自己也是这么写的：它只给 defense 加正权重，从不给 aggressive 减权重。
+[P2985] 
+[P2986] 9.7　兼容与验收
+[P2987] 这一节是两条硬约束和一张验收表。约束不满足，前面的代码都白写。
+[P2988] Expert AI 5.0。它把 common/ai_templates/generic.txt 清空（本地副本 0 字节），改用 EAI_infantry_role 一类的角色级模板，upgrade_prio base = 1000，且没有 blocked_for POR。本 mod 的 templates_POR.txt 若不处理，POR 会同时被两套角色级模板瞄准同一个 infantry 角色——原版 common/ai_templates/_documentation.md 明确写着「保证每个国家每个角色只有一个 role-level 模板」，否则行为未定义。三条路：给 EAI 打兼容补丁，把 POR 加进对应 role 的 blocked_for（推荐）；把本 mod 模板排在 EAI 之后并只写更窄的 enable（仍有风险，「唯一性」不是加载顺序能解决的）；放弃编制层，只做设计与生产两层（代价是 AI 的师结构不变，4.3 的盾牌侧步兵海拿不到）。
+[P2989] VNR 的版本账。当前 VNR 为 v3.6、supported_version = 1.20.*，游戏本体 1.20.2.1，已与 mod v0.10.4 对齐；原 1.17.3 的接口核验仅是设计基线——第五章的整条论证建立在 VNR 的命中、阵位、穿甲改动上，实装前必须把游戏升到 VNR 要求的版本，并重跑 5.x 的数值。另外，VNR 的 vnr_ai.txt 给 AI 加了 0.2 ~ 0.3 量级的全域海军补偿，AI 葡萄牙的海军分流是在这层补偿之上叠加的：5.3 的「必中」在 AI 手里会被放大一档，需要单独校，不能直接沿用人类的数值。v0.10.0 已按 VNR_naval_defines.lua 复核：BASE_POSITIONING = 0.8、阵位惩罚上限 1.5 + 0.5 + 0.15、屏卫比 1:2、夜间鱼雷命中 +25% / 穿深 +35%；mod 的 positioning = 3.5 与轻 / 重炮命中 150 / 250 沿用 v2.15 设计口径不变。
+[P2990] 观测。原版 ai_templates/_documentation.md 给了两条命令：imgui show ai_templates、imgui show ai_division_production。再加一条只在 debug 下可见的决议，把路线旗与当前档位打到日志——AI 的行为问题九成能在日志里看出来。
+[P2991] 
+[P2992] 表：AI 适配的验收指标。数值是初值，跑满 20 局再定。
+[P2993] 这套验收的意义不在于「AI 打得过人类」，而在于「AI 在这条线上有可辨识的行为」。一个能被看懂、能被针对的 AI，比一个数值上更强的 AI 更适合做 PVP 的第三方：对手看到葡萄牙在堆屏卫舰，就知道它走的是长矛，该准备反潜了；看到它把主力舰缩在港口，就知道它走的是盾牌，该去别处找突破口。
+[P2994] 第十章　PVP 对局策略
+[P2995] 本章只谈人类对局里的取舍：什么时候押注、什么时候发力、对手会怎么拆你。规则本身见第三至八章，AI 的运营逻辑见第九章，设计侧的护栏与实测清单在第十一章。
+[P2996] 
+[P2997] 10.1　开局读招：1937 年 1 月
+[P2998] 棱镜协议的窗口在完成国策「棱镜协议」之后才开，而且不再按日期关闭。1936 年先看葡萄牙有没有把 5 座民工厂投给情报机构（30 天工期，藏不住）；走完「间谍之都」并点亮「棱镜协议」后，看它有没有当天点下启动决议。
+[P2999] 反过来，葡萄牙自己也在被读。建立情报机构要占 5 座民工厂、耗时 30 天，这个动作在工业面板上藏不住；1937 年 1 月之后点决议的瞬间也在外交栏可见。所以「开局读招」是双向的：你押注的同时也在暴露押注。
+[P3000] 由此产生两种开法，代价都很明确。抢线：1936 年提前建机构，国策一亮就点启动决议，确定性最高，但早一年少 5 座民工厂，且对手能提前看出并抢先扩编。观望：保工业节奏，等局势明朗再建机构，晚 30 天启动；没有永久失去这条线，只是把窗口让给别人。至于「建了机构不点决议」，成本已经付出、收益为零，只适合当欺骗，性价比不高。
+[P3001] 对局的第一个判断点因此固定在 1937 年 1 月：葡萄牙有没有准备好机构、有没有点启动决议，决定对手整局的规划——有，就要准备反情报与纵深；没有，就可以把它当成普通中立小国处理。
+[P3002] 
+[P3003] 10.2　左侧路线：怎么打
+[P3004] 长矛侧的 PVP 不是在比谁的师多，而是在比谁先让对手的防线失去意义。你的全部资产都是「时间」：轻坦的造价优势、速度模块的免费、阵位钉死之后的无限量前排，都只在 1937 到 1941 这个窗口里兑现，过了这个窗口，对手的重装与防空会把你的速度优势吃干净。
+[P3005] 三个节奏点。1937 年：轻坦营成型，目标是西班牙或北非的弱邻——用两三个装甲师打穿一个缺口，不追求包围，只追求让对手把预备队调过来。1939 到 1940 年：战争爆发，你的角色是「开门」——用屏卫海抢制海权、用潜艇破交，把对手的增援拖慢两周，这两周就是盟友的窗口。1941 年之后：不要打消耗，长矛侧的补给消耗 +15%，拖久了是自己先崩。
+[P3006] 兵力结构：轻装与摩托化按 3:1 配，装甲师不超过 6 个；每个师压在 30 宽以内、突破不低于 120；不要碰重坦，造价惩罚会让你在 1938 年就掉队。海军把 70% 的船台给屏卫，主力舰只留象征性的 5%——你不需要它们，你需要的是数量。
+[P3007] 对手怎么针对你：反坦克与纵深防御。他会把反坦克营塞进每一条防线，用两层堑壕吃掉你的突破，再用战略轰炸打你的工厂。你的解法不是加厚装甲，是换轴——把突破点从「最薄的一段」改成「预备队最远的一段」，这需要情报，而不是更多的师。
+[P3008] 
+[P3009] 10.3　右侧路线：怎么打
+[P3010] 盾牌侧的 PVP 是在比谁先犯错。你的资产是「不被击穿」：核心领土 +65% 的等效防御、便宜的步兵海、被造价封顶的前排、以及一整套反间。你不需要赢得多漂亮，你需要让对手的每一次进攻都变成一次亏本买卖。
+[P3011] 三个节奏点。1936 到 1939 年：把里斯本—塔霍河一线修成要塞带，同时用步兵填满海岸；不要主动宣战——在 0.85 以上你的宣战权是被锁的。1940 到 1942 年：让对手来撞。用重装反冲击打登陆场，用航母与主力舰守海岸线，用潜艇护航保资源。1943 年之后：如果对手还没崩，你的工业会先崩——盾牌侧没有破交能力，必须在这之前把盟友拉进来。
+[P3012] 兵力结构：步兵与装甲按 12:1 配，装甲只用于反冲击；每个师 20 宽、防御不低于 80；要塞 3 级起步，港口必须覆盖防空。海军把 45% 给主力舰、30% 给航母、15% 给屏卫——与长矛侧正好相反，你的屏卫是用来保船团的，不是用来填海图的。
+[P3013] 对手怎么针对你：破交与绕行。他会用潜艇切你的资源，用登陆绕过你的要塞，用战略轰炸磨你的稳定度。你的解法是「预警」而不是「更强的墙」：反间 +50%、敌方特工被捕 +50%，让他在动手前就被看见；同时在开战前 60 天确认他的登陆准备，把反冲击师预置在港口二线。
+[P3014] 
+[P3015] 10.4　强度曲线
+[P3016] 从整局游戏的时间轴看，本方案的强度呈现「U 形」：
+[P3017] 
+[P3018] 前期（1936 至 1939）：偏弱。情报体系尚未成型，装备分流也还没生效，属于纯挨打阶段。
+[P3019] 中期（1939 至 1942）：强势。情报网络铺开，装备分流成型，是发力的黄金窗口。
+[P3020] 后期（1943 之后）：回归均势。对手的工业与科技追上后，情报优势会被稀释，需要依靠盟友与地形。
+[P3021] 
+[P3022] 这个曲线是刻意设计的。它奖励那些「懂得在正确的时间点发动战争」的玩家，惩罚那些「一直拖到后期」的玩家。在 PVP 中，这种时间压力会显著提升对局的紧张感。
+[P3023] 
+[P3024] 10.5　对手怎么打你
+[P3025] 设计一个国家时，最重要的不是它自己能做什么，而是对手会怎么针对它。下表列出针对本方案的三种主流反制思路。
+[P3026] 
+[P3027] 
+[P3028] 10.6　PVE 与 PVP：同一套数值的两种对手
+[P3029] 同一套规则，面对 AI 与面对人，投入比例不一样。这不是两套设计，而是同一套设计在两个对手面前的偏置——规则不动，动的是百分比。三张表按「策略—运营—作战」排列，每张只回答一个问题：这一层里，PVE 与 PVP 的钱和人分别花在哪。
+[P3030] 先给结论：PVE 买的是「确定性」，PVP 买的是「选择权」。AI 的行为可预测、可欺骗、不会对冲，所以 PVE 可以把资源压到一条线上；人类会读招、会对冲、会拖，所以 PVP 必须留出转向与反制的余量。
+[P3031] 
+[P3032] 10.6.1　策略层
+[P3033] 表：策略层对照。差别集中在「要不要预留转向」这一件事上。
+[P3034] 
+[P3035] 10.6.2　运营层
+[P3036] 表：运营层对照。PVP 把 15 个百分点从民生挪到军备，代价是基建晚一年。
+[P3037] 
+[P3038] 10.6.3　作战层
+[P3039] 表：作战层对照。PVP 的所有阈值都更保守，因为对手会追你的残兵。
+[P3040] 这张表的作用不是给答案，是给校准顺序：先按 PVE 把产线跑通，再按 PVP 把比例压到「能在 1938 年之前拿出至少 6 个能打的师」。如果两者冲突，以 PVP 为准——PVE 的容错高得多，压低不会崩；按 PVE 的余量去打人，会在第一轮就被读穿。
+[P3041] 
+[P3042] 第十一章　平衡性：护栏与实测
+[P3043] 本章回到设计侧：三道护栏保证这条线不会收敛成唯一解，一份清单列出所有在纸面上定不下来的数值。策略与运营分别在第十、第九章。
+[P3044] 
+[P3045] 11.1　三条防「必胜」护栏
+[P3046] 一个为对抗而设计的国家，最危险的不是弱，而是「有唯一解」。如果存在一条明显优于其他的路线，所有对局都会收敛到同一种打法，游戏体验会迅速枯竭。因此本方案设置了三道护栏。
+[P3047] 
+[P3048] 任何一侧都有明确的克制关系。长矛怕反坦克与纵深防御，盾牌怕机动包抄与破交。没有无解的构筑。
+[P3049] 极端档位有硬性代价。推到 ±0.7 以上必须放弃一些东西（稳定度或机动性），不是纯粹的正收益。
+[P3050] 情报优势永远可被反制。反间谍、加密、假情报三套系统完整保留，任何情报碾压都有对应的破解路径。
+[P3051] 11.2　需要实测调整的数值
+[P3052] 以下十五项数值在纸面上难以确定，必须通过实际对局校准。
+[P3053] 
+[P3054] 轻坦造价乘数。盾牌侧已写死 1000000（+100000000%）；若只想测梯度、不想要硬锁，把这一行改回 2.00，观察产量变化后再决定。
+[P3055] 情报网络增长。+50% 在中期可能过强，如果出现「间谍碾压」局，应下调到 +35%。
+[P3056] 间谍之都反间谍。v0.9.0 起（v0.10.3 未变）已把覆写后的 POR_the_capital_of_espionage 反间谍定为 +0.5（原版 −0.25）；设计提案中的端点反间谍 +5 未实装，如需回调只需修改 common/ideas/portugal.txt 该行。
+[P3057] 推条摩擦。v0.9.0 起（v0.10.3 未变）已取消冷却、锁与反向成本，改为即时可重复（15 政治点、±0.10）；若实测认为可无成本刷满平衡条，应重新引入 15 天锁或 days_re_enable。
+[P3058] 现代底盘的堑壕与硬度。entrenchment 与 hardness 在模块体系中有先例，但作为精神加成的实际幅度需要实测，建议从 1 到 2 点起步。
+[P3059] 侦察机的分流斜率。长矛侧 -35% 造价与盾牌侧 +10% 造价的价格差是否足以改变玩家的侦察机产量，需要用一场完整对局验证。
+[P3060] 衍生车体的修正落点。以衍生底盘名作 equipment_bonus 键时确认引擎按装备 id 匹配，不生效则回退营级修正；同时确认长矛侧基础底盘 bonus 对衍生车的连带幅度是否可接受。
+[P3061] 阵营领袖整体迁移的跟随语义。阵营领袖（葡萄牙）加入另一阵营时，棱镜协议成员是否全部跟随，直接决定「整体站队」钩子是否成立；若不跟随，改为逐国 join_faction 的决议链。
+[P3062] 启动窗口条件。v0.8.0 起改为 has_completed_focus = POR_prism_protocol，不再依赖日期；根国策完成时写 POR_prism_unlocked，启动决议立即可点。
+[P3063] 殖民地级傀儡的情报红利。autonomy_colony（菲律宾模式）的成员是否计入间谍主管的特工槽位加成，实测后决定阵营扩张优先拉傀儡还是拉独立国。
+[P3064] 副炮塔模块覆盖的加载顺序。当前仅启用 Toolpack without the Errors + VNR（不含 RT56），整文件覆盖需确认未误删工具链模块改动；同 id 覆盖时确认覆盖生效并核对 error.log 的 duplicate 提示。
+[P3065] AI 坦克模板的连带表现。副炮塔带上重惩罚后观察 GER、ENG、generic 等模板国家的 AI 装甲性价比，下降过多则把 generic_tank.txt 的副炮塔换成无线电。
+[P3066] 与天兆之国同时启用时的加载顺序。两者覆盖同一个 00_tank_modules.txt，只有靠后加载的那份生效；若想保留它的其余模块改动，改为同 id 覆盖并排在其后。
+[P3067] multiply_stats 的叠加方式。两个副炮塔的突破、航速、造价乘数是逐件连乘还是先加后乘，在设计器里对照单双副炮塔变体的读数确认。
+[P3068] 副炮塔削废的二阶平衡。轻、中、重底盘失去「可用的副炮塔」后与现代底盘的落差是否过大（现代底盘本就没有这个槽），必要时把两个模块的惩罚项整体退回天兆之国原版数值。
+[P3069] 附录　接口速查与文件清单
+[P3070] 附录 A　已核验的修正项
+[P3071] 下表列出本方案使用的全部修正项，原核验基线为 1.17.0，当前实装环境为 1.20.2.1（VNR v3.6 + Toolpack without the Errors）；v0.10.0 已按官方 documentation 对 881 modifier / 597 trigger / 554 effect 做全量审计，unknown = 0。
+[P3072] 
+[P3073] 
+[P3074] 附录 B　装备 archetype 标识
+[P3075] equipment_bonus 的键名必须与下列标识完全一致，否则修正会静默失效。
+[P3076] 
+[P3077] # 陆军底盘（含 1.17 衍生车体系）
+[P3078] light/medium/heavy/modern/super_heavy_tank_chassis
+[P3079] light/medium/heavy/modern/super_heavy_tank_aa_chassis
+[P3080] light/medium/heavy/modern/super_heavy_tank_artillery_chassis
+[P3081] light/medium/heavy/modern/super_heavy_tank_destroyer_chassis
+[P3082] 
+[P3083] # 步兵与支援装备
+[P3084] infantry_equipment / artillery_equipment
+[P3085] motorized_equipment / mechanized_equipment
+[P3086] armored_car_equipment
+[P3087] 
+[P3088] # 海军舰体
+[P3089] ship_hull_light
+[P3090] ship_hull_cruiser
+[P3091] ship_hull_heavy
+[P3092] ship_hull_carrier
+[P3093] ship_hull_submarine
+[P3094] 
+[P3095] # 空军机体
+[P3096] small_plane_airframe
+[P3097] medium_plane_airframe
+[P3098] large_plane_airframe
+[P3099] medium_plane_scout_plane_airframe
+[P3100] cv_small_plane_airframe
+[P3101] 
+[P3102] 接入 VNR 后，上表五个海军舰体 archetype 原样保留，VNR 的扩展舰体（vnr_ship_hull_cruiser_1 至 _6、vnr_ship_hull_heavy_1 / _5、护航航母、超级航母、前无畏舰等）全部挂靠同一组 archetype，hull 级修正自动覆盖扩展舰体；舰种级效果有三种写法：按舰体 archetype、按 type（screen_ship / capital_ship / carrier / submarine）、按子单位（destroyer、light_cruiser、medium_cruiser、heavy_cruiser、battle_cruiser、battleship、carrier、submarine）——后两种是 equipment_bonus 直接认的键，原版精神里有 screen_ship、capital_ship、destroyer、submarine 的先例；模块级效果通过角色模块（dd / dl / de / ff 与 c_role 系列）表达。
+[P3103] 
+[P3104] 附录 C　文件清单
+[P3105] 本方案不创建新国家，全部内容作为葡萄牙的增量挂接：原版 portugal.txt 等文件只读不改，所有逻辑进增量文件。需要新建的文件如下：
+[P3106] 
+[P3107] common/national_focus/POR_prism.txt        （棱镜协议分支全部国策）
+[P3108] common/decisions/POR_prism_decisions.txt   （启动决议、阵营邀请、成员精神分发）
+[P3109] common/decisions/categories/POR_prism_categories.txt
+[P3110] common/bop/POR_spear_vs_shield.txt         （权力平衡定义）
+[P3111] common/ideas/POR_prism_ideas.txt           （分侧精神、阵营成员精神）
+[P3112] common/factions/templates/POR.txt          （faction_template_prism_protocol）
+[P3113] common/scripted_effects/POR_prism_effects.txt
+[P3114] common/scripted_triggers/POR_prism_triggers.txt
+[P3115] localisation/english/POR_prism_l_english.yml
+[P3116] localisation/simp_chinese/POR_prism_l_simp_chinese.yml
+[P3117] interface/POR_prism_icons.gfx
+[P3118] common/units/equipment/modules/00_tank_modules.txt（整文件覆盖：副炮塔削废）
+[P3119] common/on_actions/POR_prism_on_actions.txt   （on_startup：AI 建机构与对价）
+[P3120] common/ai_equipment/POR_tank.txt             （AI 坦克设计模板，按轴分流）
+[P3121] common/ai_templates/templates_POR.txt        （AI 师编制目标）
+[P3122] common/ai_strategy/POR.txt                   （AI 产能与兵种比例）
+[P3123] common/ai_strategy_plans/POR_prism_plans.txt （AI 路线计划）
+[P3124] history/units/POR_iberian_expedition.txt    （七色光芒的火星兵 OOB）
+[P3125] common/decisions/POR_prism_iberia.txt       （光的折射、巨岩的归属、核心化）
+[P3126] common/opinion_modifiers/POR_prism_opinion.txt（强制杠杆与贸易施压的好感修正）
+[P3127] common/decisions/POR_prism_brazil.txt          （渗透巴西的三步决议）
+[P3128] common/decisions/POR_prism_colonies.txt        （整编、情报共享分发）
+[P3129] history/units/POR_colonial_levy.txt            （每月火星兵的 units-only OOB）
+[P3130] 
+[P3131] # 引用核验的原版文件（只读）
+[P3132] common/national_focus/portugal.txt         （萨拉查线、间谍之都、阵营用例）
+[P3133] common/units/equipment/tank_chassis.txt     （副炮塔槽位分布与数量上限）
+[P3134] common/ai_equipment/*_tank.txt             （AI 设计模板预设副炮塔）
+[P3135] common/units/equipment/modules/00_tank_modules.txt（天兆之国副本：削法参照，只读）
+[P3136] history/countries/POR - Portugal.txt       （开局意识形态、萨拉查招募）
+[P3137] history/countries/USA - USA.txt            （美联邦创建、菲律宾傀儡）
+[P3138] common/factions/templates/USA.txt          （美联邦模板字段）
+[P3139] common/ideas/portugal.txt                  （不稳定共和国、间谍之都数值）
+[P3140] 
+[P3141] 附录 D　实装检查清单
+[P3142] 以下各点在实装过程中最容易出错，建议逐条核对。
+[P3143] 
+[P3144] 每个 BOP range 的 on_deactivate 必须写全，否则精神会永久累积。
+[P3145] equipment_bonus 内部的 instant = yes 不能漏，否则读档后数值丢失。
+[P3146] set_power_balance 的 set_default = yes 是激活 BOP 的开关，不是可选项。
+[P3147] can_be_produced 的触发器必须写在装备定义文件里，不能写在 idea 里。
+[P3148] 权力平衡的取值是 -1 到 1，不是 0 到 100，所有 value 都必须在这个区间内。
+[P3149] is_power_balance_in_range 的 range 参数要传 range 的 id，不是数值。
+[P3150] 阵营分发精神时需要处理退盟与重复施加两个边界情况。
+[P3151] 本地化文件必须是 UTF-8 with BOM + CRLF，否则中文会乱码；生成器与构建脚本已统一按该格式输出。
+[P3152] VNR 接入依赖链：游戏 1.20.2.1，硬前置 dependencies = { "原版海军重置" }（VNR v3.6，supported_version = 1.20.*），工具链 Toolpack without the Errors；不涉及 RT56 / Last Stand / TFR，1936 剧本开局。mod 目录使用纯 ASCII 路径 mod/prism_protocol，名称 Prism Protocol-棱镜协议，版本 v0.10.4；构建链 prism_protocol_code/src/，入口 python -m prism_protocol_code.src.build，descriptor 的 remote_file_id = 3860246078。
+[P3153] 长矛侧阵位钉死的写法。确认 positioning 修正按同尺度加在基础阵位上；若实测为乘算、或惩罚把阵位压到 0 后无法挽回，回退为「40 艘分队 + 探测优势」的软方案。
+[P3154] 命中率的封顶位置。确认引擎在「基础 × 修正」环节不先封顶再乘轮廓比；若封顶，国家修正做不到对驱逐舰必中，只能改 defines（全局生效，需 VNR 作者同意）。
+[P3155] 必中与穿深翻倍的强度。两者叠加后长矛侧轻炮对巡洋舰的击杀效率约提高三十倍、对驱逐舰约七十倍，先用一场完整对局实测；过强则把命中率修正降到「对战列舰与巡洋舰必中」的量级（轻 40、重 70）。
+[P3156] 轻巡子单位键。确认 equipment_bonus 认 light_cruiser；不认则退回 ship_hull_cruiser（连带重巡）。
+[P3157] 盾牌侧潜艇能否挂护航任务。不能则把护航效率改写给水面护航舰，潜艇只保留隐蔽、航程、可靠与降价。
+[P3158] VNR 的探测换阵位 define 决定盾牌侧的阵位上限，实测后把「补满阵位所需的探测投入」写进国策提示。
+[P3159] on_startup 的 POR 分支必须包在 has_dlc = "La Resistance" 里，否则无 DLC 局会建出一个没有机构的空壳。
+[P3160] create_intelligence_agency 与启动决议同日触发时，has_intelligence_agency 的判定时点要实测；必要时改用「机构建立事件写旗 + 决议只认旗」的写法。
+[P3161] 对价精神必须 removal_cost = -1 且带 cancel = { is_ai = no }；人类中途接管 AI 葡萄牙时它要能自动消失。
+[P3162] ai_equipment 的 priority modifier 是否解析 power_balance_value，原版只见过 has_war 一类的触发器，需实测；不解析则退回「两条独立模板 + 国策切换」。
+[P3163] ai_templates 的角色唯一性：POR 的 role-level 条目必须与 Expert AI 的同角色条目互斥，否则行为未定义。
+[P3164] equipment_production_factor 的 id 是否接受 archetype（如 light_tank_chassis）而不只是类别（armor），需实测。
+[P3165] 宪法冻结档的人力上限（−0.15）与战争支持（−0.10）是否足以守住本土又不至于填不满线，20 局后定值。
+[P3166] AI 观测按 9.7 的表逐项记录：拿旗率、首推时点、路线分布、1940 年装备结构，任何一项不达标先查表里对应的那一列。
+[P3167] load_oob 的 location 必须落在葡萄牙本土省份；写进西班牙境内，部队会在生成当天被包围。
+[P3168] 内战双方共用 SPR tag，按 tag 遍历会漏一半；战争目标与阵营判定都要用 is_at_war_with 反查。
+[P3169] transfer_state = 118 是硬剥夺，不看阵营也不产生战争理由；英国处于战争时必须禁用这条决议。
+[P3170] network_strength 按州判定（马德里 41），不是全国数值；写成全国会让门槛永远不达标。
+[P3171] set_autonomy 把非附庸变成附庸后，自治度会随时间漂移，需用降自治决议维持。
+[P3172] POR_prism_is_pvp 在国策完成时判定一次；中途有人接管 AI 国家不追溯，中途开局的多人与单人存档要分开测。
+[P3173] 倍率封锁按「叠加后的最终价」标定：×2.2 与国策、设计商、经济法案连乘后可能到 ×3.5，需在实装后读一次生产面板。
+[P3174] PVP 分支的收束条件走 leverage 而非 opinion；若把条件写回 opinion > 79，人类西班牙可以永远卡在 79。
+[P3175] 两端写死用 build_cost_ic = 1000000（+100000000%），不要换成 can_be_produced：前者随档位可逆，后者装上就不可逆。
+[P3176] ARMY_INTEL_COMBAT_BONUS_MAX_BONUS 是全局 define，改了双方同吃；PVP 公平房保持 0.15，只用 POR_intel_overmatch 这条决议补偿。
+[P3177] on_monthly_POR 的 load_oob 必须用变量封顶，否则每月累积；上限 4 是估值，按人力上限再校。
+[P3178] release_puppet 会重建国家，可能带走已核心化的州；释放前先确认目标州不是核心。
+[P3179] 海空军写死后，偏向侧的降价要与 4.6 的标定同步，别让 −30% 把封锁线又拉回来。
+[P3180] INTEL_FROM_ALLIANCE_FACTOR 0.3 → 1.0 是全局开关，只写在推荐设置里，不进精神；PVP 房里改它等于所有同盟同源。
+[P3181] 开局授科技只授入门节点：super_heavy_tank、mechanized、large_plane_airframe 等，同级后续仍要研究；一次性全授会让整条科技树失去意义。
+[P3182] 左侧的吞并决议 cost 写 50000000；若引擎对决议 cost 有上限钳制，改用 has_idea 反条件直接隐藏。
+[P3183] 3.7.2 的三张表是全装备唯一真源；4/5/6 章的代码块只是端点档示例，改数值时只改表、再按表生成七枚精神。
+[P3184] 海军用 production_cost_max 分离「轻巡与重巡」靠的是两者造价差（约 1800 对 2000）；VNR 若把重巡压到 1900 以下，这条就失效，需改用重巡角色模块加价。
+[P3185] 8.14 的 donations 量纲已核实为 Flat 座数，比例档按目标国 1936 工业份额（10%/20%/8%、6%/12%/5%）换算整数逐 tag 写死，与定额档统一走 120 天定时收益精神。
+[P3186] 8.14 的定额档依赖 add_offsite_building 与 num_of_factories：前者要确认是国家作用域、level = 1 可用；后者要确认是可用的国家触发器（门槛用）。缺任何一个，退回「按 −2.8 ÷ 总工厂数 双向折算 industrial_capacity_factory」的写法。
+[P3187] extra_trade_to_target_factor 方向已核实：写在葡萄牙的 targeted_modifier（tag = 目标国）内，平铺于 POR_pact_<TAG>_ratio_1；v0.9.0 取 0.75。
+[P3188] ruling_party 能否直接写 ROOT 需要实测；稳妥做法是按 ROOT 的意识形态分支写成具体键。
+[P3189] 8.15 的目标式决议依赖 target_trigger / target_root_trigger：1.17.3 若不认，退回 8.14 的生成器写法，逻辑不变、决议按 87 国逐 tag 生成。
+[P3190] 8.15 的并入必须先快照成员名单再迁移：遍历途中改阵营会让成员掉出 is_in_faction_with 的判定，领袖一走阵营就散。
+[P3191] 8.6 / 8.7 的入口门槛用 power_balance_value 写在国策 available 里：BOP 尚未激活时要确认它返回「不满足」而不是报错；AI 计划表要先自己把条推过 ±0.20，否则会卡在入口不动。

@@ -1,0 +1,35 @@
+POR_prism_category = {
+	icon = GFX_decision_category_generic_political_actions
+	priority = 5
+	allowed = { original_tag = POR }
+	visible = { original_tag = POR }
+}
+
+POR_bop_category = {
+	icon = GFX_decision_category_power_struggle
+	priority = 6
+	allowed = { original_tag = POR }
+	visible = { original_tag = POR }
+}
+
+# 8.13 十字路口：完成十字路口国策后可见
+POR_prism_industry = {
+	icon = GFX_decision_category_generic_industry
+	priority = 4
+	allowed = { original_tag = POR }
+	visible = {
+		original_tag = POR
+		has_country_flag = POR_crossroads_ready
+	}
+}
+
+# 8.14 工厂共享协定：完成工厂共享国策后可见
+POR_prism_sharing = {
+	icon = GFX_decision_category_generic_economy
+	priority = 3
+	allowed = { original_tag = POR }
+	visible = {
+		original_tag = POR
+		has_country_flag = POR_factory_sharing_ready
+	}
+}

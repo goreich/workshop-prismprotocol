@@ -1,8 +1,0 @@
-PRISM_demo_category = {
-	icon = generic_political_actions
-	priority = 5
-	allowed = { original_tag = POR }
-	visible = {
-		original_tag = POR
-	}
-}

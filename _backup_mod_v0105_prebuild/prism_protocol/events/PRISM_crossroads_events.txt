@@ -1,0 +1,29 @@
+add_namespace = POR_crossroads
+
+# 8.13 十字路口：B 环爆发到期（决定后 90 天）→ 挂 45 天反噬
+country_event = {
+	id = POR_crossroads.1
+	title = POR_crossroads.1.t
+	desc = POR_crossroads.1.d
+	picture = GFX_report_event_generic_construction_site
+	is_triggered_only = yes
+
+	option = {
+		name = POR_crossroads.1.a
+		add_timed_idea = { idea = POR_crossroads_aftermath days = 45 }
+	}
+}
+
+# 8.13 十字路口：A 环重罚到期（决定后 90 天）→ 挂 45 天回血
+country_event = {
+	id = POR_crossroads.2
+	title = POR_crossroads.2.t
+	desc = POR_crossroads.2.d
+	picture = GFX_report_event_generic_construction_site
+	is_triggered_only = yes
+
+	option = {
+		name = POR_crossroads.2.a
+		add_timed_idea = { idea = POR_crossroads_recovery days = 45 }
+	}
+}

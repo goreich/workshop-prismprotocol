@@ -1,0 +1,11 @@
+spriteTypes = {
+
+	spriteType = {
+		name = "GFX_bop_POR_spear_side"
+		texturefile = "gfx/interface/bop/bop_POR_spear_side.dds"
+	}
+	spriteType = {
+		name = "GFX_bop_POR_shield_side"
+		texturefile = "gfx/interface/bop/bop_POR_shield_side.dds"
+	}
+}

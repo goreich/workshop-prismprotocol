@@ -1,0 +1,241 @@
+ideas = {
+
+	country = {
+
+		# ==================== 政治线 ====================
+
+		# 棱镜情报核心：替换原版「间谍之都」（7.2 / 8.8：特工位 +2、四系情报各 +20%、网络增长 +50%）
+		POR_prism_agency_core = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_secret_police
+			modifier = {
+				operative_slot = 2
+				civilian_intel_factor = 0.20
+				army_intel_factor = 0.20
+				navy_intel_factor = 0.20
+				airforce_intel_factor = 0.20
+				intel_network_gain_factor = 0.50
+			}
+		}
+
+		# 中立宪章（7.1：极高的 drift_defence_factor）
+		POR_prism_neutral_charter = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_constitutional_guarantees
+			modifier = {
+				drift_defence_factor = 0.90
+			}
+		}
+
+		# 战略评估（过渡数值：特工槽 +1、情报网增长 +25%、四系情报各 +10%）
+		POR_prism_strategic_assessment = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_intel_bonus
+			modifier = {
+				operative_slot = 1
+				intel_network_gain_factor = 0.25
+				civilian_intel_factor = 0.10
+				army_intel_factor = 0.10
+				navy_intel_factor = 0.10
+				airforce_intel_factor = 0.10
+			}
+		}
+
+		# 路线抉择（过渡数值：政治点 +10%、稳定度 +5%）
+		POR_prism_route_choice = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_political_advisor_europe_1
+			modifier = {
+				political_power_factor = 0.10
+				stability_factor = 0.05
+			}
+		}
+
+		# 国防白皮书（过渡数值：陆军经验 +10%、计划速度 +10%）
+		POR_prism_white_paper = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_army_war_college
+			modifier = {
+				experience_gain_army_factor = 0.10
+				planning_speed = 0.10
+			}
+		}
+
+		# ==================== 军事线 · 左支（长矛） ====================
+
+		# 军工优先（8.6 原值）
+		POR_arms_first = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				industrial_capacity_factory = 0.08
+				production_factory_max_efficiency_factor = 0.10
+			}
+		}
+
+		POR_mobile_warfare = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_army_europe_1
+			modifier = {
+				army_speed_factor = 0.10
+				breakthrough_factor = 0.05
+			}
+		}
+
+		POR_armor_cluster = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_armor
+			modifier = {
+				breakthrough_factor = 0.10
+				army_armor_speed_factor = 0.05
+			}
+		}
+
+		POR_deep_operations = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_army_europe_2
+			modifier = {
+				breakthrough_factor = 0.10
+				supply_consumption_factor = -0.10
+			}
+		}
+
+		# 装甲流水线（8.6 原值：装甲装备造价 -8%、效率上限 +5%）
+		POR_armor_line = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			equipment_bonus = {
+				armor = {
+					build_cost_ic = -0.08
+					instant = yes
+				}
+			}
+			modifier = {
+				production_factory_max_efficiency_factor = 0.05
+			}
+		}
+
+		# 闪电战（8.6：全军速度 +15%，稳定度 -10%）
+		POR_blitzkrieg = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_army_europe_3
+			modifier = {
+				army_speed_factor = 0.15
+				stability_factor = -0.10
+			}
+		}
+
+		POR_all_out_offensive = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_war_preparation
+			modifier = {
+				army_attack_factor = 0.15
+				breakthrough_factor = 0.10
+			}
+		}
+
+		# ==================== 军事线 · 右支（盾牌） ====================
+
+		# 民转军（8.7 原值）
+		POR_civil_to_military = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				production_speed_buildings_factor = 0.15
+				consumer_goods_factor = -0.05
+			}
+		}
+
+		POR_fortress_doctrine = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_army_europe_1
+			modifier = {
+				army_defence_factor = 0.10
+				army_core_defence_factor = 0.15
+			}
+		}
+
+		POR_defence_in_depth = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_army_europe_2
+			modifier = {
+				army_defence_factor = 0.12
+				army_core_defence_factor = 0.10
+			}
+		}
+
+		POR_prism_nation_in_arms = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_manpower_bonus
+			modifier = {
+				recruitable_population_factor = 0.10
+				war_support_factor = 0.05
+			}
+		}
+
+		# 步兵标准化（8.7 原值：步兵装备造价 -8%、效率上限 +5%）
+		POR_infantry_standard = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			equipment_bonus = {
+				infantry_equipment = {
+					build_cost_ic = -0.08
+					instant = yes
+				}
+			}
+			modifier = {
+				production_factory_max_efficiency_factor = 0.05
+			}
+		}
+
+		POR_iron_wall = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_army_europe_3
+			modifier = {
+				army_defence_factor = 0.15
+				army_core_defence_factor = 0.20
+			}
+		}
+
+		POR_absolute_security = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_secret_police
+			modifier = {
+				stability_factor = 0.15
+				political_power_factor = 0.10
+			}
+		}
+
+		# ==================== 临时状态精神 ====================
+
+		# 紧急释宪（3.6.4：90 天稳定度惩罚）
+		POR_emergency_interpretation = {
+			allowed = { always = yes }
+			removal_cost = -1
+			picture = generic_constitutional_guarantees
+			modifier = {
+				stability_factor = 0.05
+			}
+		}
+
+	}
+}
